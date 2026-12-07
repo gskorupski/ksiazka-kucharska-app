@@ -81,16 +81,16 @@ export default function RecipeList({ recipes, authors, onOpen, onAdd }) {
         </div>
       )}
 
-      <div className="tabs" role="tablist" aria-label="Rozdziały">
+      <div className="tabs" role="group" aria-label="Rozdziały">
         <button
-          type="button" role="tab" aria-selected={!category} className="tab tab-all"
+          type="button" aria-pressed={!category} className="tab tab-all"
           onClick={() => setCategory('')}
         >
           Wszystkie
         </button>
         {tabs.map((c) => (
           <button
-            key={c} type="button" role="tab" aria-selected={category === c} className="tab"
+            key={c} type="button" aria-pressed={category === c} className="tab"
             style={{ background: categoryColor(c) }} onClick={() => setCategory(c)}
           >
             {c}

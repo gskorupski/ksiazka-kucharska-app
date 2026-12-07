@@ -182,7 +182,7 @@ export default function RecipeWizard({ recipe, authors, saving, onSave, onCancel
             )}
             <h3 className="preview-h">Tak będzie wyglądać</h3>
             <div className="preview-sheet paper-plain">
-              <RecipeSheet recipe={{ ...form, image: dish[0]?.id || '' }} variant="screen" checkable={false} />
+              <RecipeSheet recipe={{ ...form, position: form.recipeCategory === (recipe?.recipeCategory || '') ? form.position : '', image: dish[0]?.id || '' }} variant="screen" checkable={false} />
             </div>
           </section>
         )}

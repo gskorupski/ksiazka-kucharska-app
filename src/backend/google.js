@@ -15,7 +15,7 @@ const FOLDER_DISHES = 'Zdjęcia potraw'
 
 const DRIVE = 'https://www.googleapis.com/drive/v3'
 const SHEETS = 'https://sheets.googleapis.com/v4/spreadsheets'
-const LAST_COL = String.fromCharCode(64 + COLUMNS.length) // 17 kolumn → Q
+const LAST_COL = String.fromCharCode(64 + COLUMNS.length) // 18 kolumn → R
 const COL = Object.fromEntries(COLUMNS.map((c, i) => [c, i]))
 
 let spreadsheetId = null

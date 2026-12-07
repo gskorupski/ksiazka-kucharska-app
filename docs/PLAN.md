@@ -1,6 +1,6 @@
 # Rodzinna książka kucharska – plan
 
-> Status: **plan zaakceptowany, etap 1 w realizacji**. Zmiany w kodzie robimy dopiero po akceptacji kolejnych etapów,
+> Status: **plan zaakceptowany, etap 2 („Zeszyt babci”) gotowy, czeka na scalenie**. Zmiany w kodzie robimy dopiero po akceptacji kolejnych etapów,
 > a do `main` trafiają przez pull request.
 
 ## Decyzje
@@ -92,6 +92,10 @@ Styl **„Zeszyt babci”** (wygląd C): ciepły papier w linie, jak zeszyt z pr
 | **Paged.js** | Składanie książki do druku: strony A5, lewe/prawe strony, numeracja, pionowy napis rozdziału, spis treści z numerami stron | MIT |
 | **schema.org/Recipe** | Nazwy pól przepisu wg standardu – łatwa migracja w przyszłości (np. do Mealie) | – |
 | **vite-plugin-pwa** | Strona „instalowalna” na telefonie jak aplikacja, z ikoną | MIT |
+| **Lucide** | Ikony w całym interfejsie | ISC |
+| **@fontsource: Libre Bodoni, Public Sans, Caveat** | Czcionki dołączone do aplikacji (tytuły, tekst, dopiski) | OFL |
+| **Vitest** | Testy logiki | MIT |
+| **Playwright** | Test e2e i zrzuty ekranu | Apache 2.0 |
 | **Czcionki Google** | Wąska do tytułów (np. Oswald / Bebas Neue), lekka do tekstu (np. Source Sans 3 / Lato) | OFL |
 | **Tesseract.js** *(opcja)* | Odczyt tekstu ze zdjęcia w przeglądarce, za darmo, bez wysyłania zdjęć | Apache 2.0 |
 | **OCR Google Drive** *(opcja)* | Odczyt tekstu ze zdjęcia przez Dysk, za darmo | – |

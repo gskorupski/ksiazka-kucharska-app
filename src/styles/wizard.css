@@ -8,7 +8,7 @@
 .stepper { list-style: none; padding: 0; margin: 0.75rem 0 1rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.25rem; }
 .stepper button {
   width: 100%; min-height: var(--tap); background: none; color: var(--szary); padding: 0.25rem; font-weight: 600;
-  display: flex; flex-direction: column; align-items: center; gap: 0.25rem; font-size: 0.75rem; font-family: var(--font-tekst);
+  display: flex; flex-direction: column; align-items: center; gap: 0.25rem; font-size: 1rem; line-height: 1.15; font-family: var(--font-tekst);
   border-radius: 10px;
 }
 .stepper .dot {
@@ -83,7 +83,7 @@
 .segmented { display: inline-flex; flex-wrap: wrap; border-radius: 999px; background: #f0eee9; padding: 2px; }
 .segmented button {
   display: inline-flex; align-items: center; gap: 0.2rem; background: none; color: #55545e; min-height: var(--tap);
-  padding: 0.25rem 0.75rem; font-size: 0.85rem; font-weight: 600;
+  padding: 0.25rem 0.75rem; font-size: 1rem; font-weight: 600;
 }
 .segmented button.on { background: #fff; color: var(--granat); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18); }
 .assigner .row-actions { display: flex; gap: 0.5rem; margin-top: 0.75rem; flex-wrap: wrap; }
