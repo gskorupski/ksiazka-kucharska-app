@@ -1,5 +1,5 @@
 /* Kreator dodawania przepisu, wybór zdjęć, przypisywanie linii, podgląd zdjęcia. */
-.wizard { padding-bottom: 5rem; }
+.wizard { padding-bottom: calc(5rem + var(--safe-bottom)); }
 .wizard-head { display: flex; align-items: center; gap: 0.5rem; }
 .wizard-head h2 { margin: 0; font-size: 1.4rem; }
 .wizard-head .ghost { display: inline-flex; align-items: center; gap: 0.1rem; }
