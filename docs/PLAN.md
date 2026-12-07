@@ -1,6 +1,20 @@
 # Rodzinna książka kucharska – plan
 
-> Status: **plan w uzgadnianiu**. Zmiany w kodzie robimy dopiero po akceptacji kolejnych etapów.
+> Status: **plan zaakceptowany, etap 1 w realizacji**. Zmiany w kodzie robimy dopiero po akceptacji kolejnych etapów,
+> a do `main` trafiają przez pull request.
+
+## Decyzje
+
+| Temat | Decyzja |
+|---|---|
+| Forma wydruku | **Segregator A5** – jedna kartka = jeden przepis (przód: przepis, tył: zdjęcie + historia) |
+| Rozdziały | Według **kategorii**; numeracja w obrębie rozdziału (np. ZUPY · 03) |
+| Kolory | Kierunek: **lawenda → błękit → piasek → szafran** (łagodny gradient), tekst w ciemnej lawendzie. Dopracujemy później. |
+| Odczyt ze zdjęcia | **Google Cloud Vision** (`DOCUMENT_TEXT_DETECTION`, język polski) wywoływane tokenem zalogowanej osoby; plan B: klucz API ograniczony do domeny i do Vision |
+| Bezpieczniki kosztów | Limit 100 odczytów dziennie, alert budżetu ok. 10 zł/mies. |
+| Kolejność | 1. Zbieranie (z OCR) → 2. Wygląd → 3. Segregator (druk) → 4. Wygoda |
+| Wdrażanie zmian | Pull request do `main`, zatwierdzany przez właściciela |
+
 
 ## Cel
 
@@ -104,18 +118,14 @@ Zapis pojedynczych wierszy (a nie całego arkusza), żeby kilka osób mogło pra
 
 ## Etapy
 
-1. **Makieta** – statyczny podgląd: ekran główny na telefonie + rozkładówka książki. Akceptacja wyglądu.
-2. **Zbieranie** – lista, kreator dodawania, zdjęcia na Dysku, statusy, praca kilku osób naraz, PWA.
-3. **Książka** – Paged.js: podgląd, druk / PDF, „drukuj tylko nowe”.
-4. **Wygoda** – tryb gotowania, odczyt ze zdjęcia (OCR), ewentualnie AI.
+1. **Zbieranie** – lista z filtrami, kreator dodawania (zdjęcie oryginału → odczyt Cloud Vision i przypisanie linii
+   → szczegóły → zdjęcie potrawy), zdjęcia na Dysku, statusy, praca kilku osób naraz, PWA, tryb demo.
+2. **Wygląd** – kolory, czcionki, kartka przepisu i ekrany (ew. z projektem koleżanki).
+3. **Segregator** – Paged.js: kartki A5 przód/tył, przekładki, spis treści, druk / PDF, „drukuj tylko nowe”.
+4. **Wygoda** – tryb gotowania, ewentualnie AI do porządkowania przepisów.
 
 Każdy etap: plan → akceptacja → realizacja → przegląd.
 
 ## Otwarte pytania
 
-1. Kto dodaje przepisy: tylko rodzeństwo, czy też rodzice?
-2. Forma wydruku: segregator / kółka czy oprawiona książka?
-3. Rozdziały: według **osoby** czy według **kategorii**?
-4. Odczyt ze zdjęcia: start od darmowego OCR czy od razu AI?
-5. Kolor akcentu: czerwony jak we wzorze, czy np. bordo / terakota / oliwka?
-6. Zmiany do `main`: przez pull request do zatwierdzenia czy bezpośrednio?
+1. Kto dodaje przepisy: tylko rodzeństwo, czy też rodzice? (Do czasu odpowiedzi kreator jest projektowany jak najprościej.)

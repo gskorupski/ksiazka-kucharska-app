@@ -1,153 +1,185 @@
-import { useMemo, useState } from 'react'
-import { isConfigured, signIn, signOut, openDatabase, loadRecipes, saveRecipes } from './google.js'
-import RecipeForm from './RecipeForm.jsx'
-import RecipeView from './RecipeView.jsx'
+import { useEffect, useMemo, useState } from 'react'
+import { backend, canUseGoogle, isDemo } from './backend/index.js'
+import { DEFAULT_AUTHORS } from './lib/recipe.js'
+import RecipeList from './components/RecipeList.jsx'
+import RecipeView from './components/RecipeView.jsx'
+import RecipeWizard from './components/RecipeWizard.jsx'
+
+// Proste trasy w adresie (#/…), żeby działał przycisk „wstecz” na telefonie.
+function useRoute() {
+  const [hash, setHash] = useState(location.hash)
+  useEffect(() => {
+    const onChange = () => {
+      setHash(location.hash)
+      window.scrollTo(0, 0)
+    }
+    window.addEventListener('hashchange', onChange)
+    return () => window.removeEventListener('hashchange', onChange)
+  }, [])
+  const [, page, id] = hash.split('/')
+  return { page: page || '', id }
+}
+const go = (path) => (location.hash = path)
 
 export default function App() {
-  const [status, setStatus] = useState('wylogowany') // wylogowany | ladowanie | gotowy
-  const [error, setError] = useState('')
-  const [sheetUrl, setSheetUrl] = useState('')
+  const route = useRoute()
+  const [session, setSession] = useState(null) // { user, sheetUrl, folderUrl }
+  const [connecting, setConnecting] = useState(false)
   const [recipes, setRecipes] = useState([])
-  const [query, setQuery] = useState('')
-  const [category, setCategory] = useState('')
-  const [selected, setSelected] = useState(null) // id przepisu
-  const [editing, setEditing] = useState(null) // obiekt przepisu w edycji
+  const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [savingMsg, setSavingMsg] = useState('')
 
-  const categories = useMemo(
-    () => [...new Set(recipes.map((r) => r.kategoria).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pl')),
+  const authors = useMemo(
+    () => [...new Set([...DEFAULT_AUTHORS, ...recipes.map((r) => r.author).filter(Boolean)])],
     [recipes],
   )
 
-  const visible = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    return recipes
-      .filter((r) => !category || r.kategoria === category)
-      .filter((r) => !q || [r.tytul, r.skladniki, r.tagi].join(' ').toLowerCase().includes(q))
-      .sort((a, b) => a.tytul.localeCompare(b.tytul, 'pl'))
-  }, [recipes, query, category])
-
   async function connect() {
     setError('')
-    setStatus('ladowanie')
+    setConnecting(true)
     try {
-      await signIn()
-      setSheetUrl(await openDatabase())
-      setRecipes(await loadRecipes())
-      setStatus('gotowy')
+      await backend.signIn()
+      const s = await backend.open()
+      setRecipes(await backend.list())
+      setSession(s)
     } catch (e) {
       setError(e.message)
-      setStatus('wylogowany')
-    }
-  }
-
-  function disconnect() {
-    signOut()
-    setRecipes([])
-    setSelected(null)
-    setEditing(null)
-    setStatus('wylogowany')
-  }
-
-  async function persist(next) {
-    setSaving(true)
-    setError('')
-    try {
-      await saveRecipes(next)
-      setRecipes(next)
-      return true
-    } catch (e) {
-      setError(`Nie udało się zapisać: ${e.message}`)
-      return false
     } finally {
-      setSaving(false)
+      setConnecting(false)
     }
   }
 
-  async function handleSave(recipe) {
-    const stamped = { ...recipe, zmieniono: new Date().toISOString() }
-    const exists = recipes.some((r) => r.id === stamped.id)
-    const next = exists ? recipes.map((r) => (r.id === stamped.id ? stamped : r)) : [...recipes, stamped]
-    if (await persist(next)) {
-      setEditing(null)
-      setSelected(stamped.id)
-    }
-  }
-
-  async function handleDelete(id) {
-    if (!confirm('Usunąć ten przepis?')) return
-    if (await persist(recipes.filter((r) => r.id !== id))) setSelected(null)
-  }
+  useEffect(() => {
+    if (isDemo) connect()
+  }, [])
 
   async function refresh() {
     setError('')
     try {
-      setRecipes(await loadRecipes())
+      setRecipes(await backend.list())
     } catch (e) {
       setError(e.message)
     }
   }
 
-  const current = recipes.find((r) => r.id === selected)
+  function logout() {
+    backend.signOut()
+    setSession(null)
+    setRecipes([])
+    go('#/')
+  }
+
+  async function save(recipe, { originals, dish }) {
+    setSaving(true)
+    setError('')
+    try {
+      const id = recipe.id || crypto.randomUUID()
+      const base = (recipe.name || 'przepis').slice(0, 40)
+      const uploadAll = async (photos, kind) => {
+        const out = []
+        for (const [i, p] of photos.entries()) {
+          if (p.id) out.push(p.id)
+          else {
+            setSavingMsg(`Wysyłam zdjęcie ${i + 1} z ${photos.length}…`)
+            out.push(await backend.uploadPhoto(p.blob, kind, `${base} – ${kind === 'dish' ? 'potrawa' : 'oryginał'} ${i + 1}`))
+          }
+        }
+        return out
+      }
+      const originalIds = await uploadAll(originals, 'original')
+      const [dishId = ''] = dish ? await uploadAll([dish], 'dish') : []
+      setSavingMsg('Zapisuję przepis…')
+      const now = new Date().toISOString()
+      const record = {
+        ...recipe,
+        id,
+        originals: originalIds.join(','),
+        image: dishId,
+        updatedBy: session.user,
+        updatedAt: now,
+        createdBy: recipe.createdBy || session.user,
+        createdAt: recipe.createdAt || now,
+      }
+      if (recipe.id) await backend.update(record, recipe.updatedAt)
+      else await backend.add(record)
+      setRecipes(await backend.list())
+      go(`#/przepis/${id}`)
+    } catch (e) {
+      setError(`Nie udało się zapisać: ${e.message}`)
+    } finally {
+      setSaving(false)
+      setSavingMsg('')
+    }
+  }
+
+  async function remove(recipe) {
+    if (!confirm(`Usunąć przepis „${recipe.name || 'bez nazwy'}”? Zdjęcia zostaną na Dysku.`)) return
+    setError('')
+    try {
+      await backend.remove(recipe.id)
+      setRecipes(await backend.list())
+      go('#/')
+    } catch (e) {
+      setError(e.message)
+    }
+  }
+
+  if (!session) {
+    return (
+      <div className="login">
+        <div className="login-card">
+          <div className="logo">🍲</div>
+          <h1>Rodzinna<br /><span>książka kucharska</span></h1>
+          <p>Zbieramy rodzinne przepisy w jednym miejscu, żeby wydrukować je jako segregator i dopisywać kolejne.</p>
+          {error && <p className="error">{error}</p>}
+          {isDemo ? (
+            <p className="muted">Uruchamiam wersję demo…</p>
+          ) : canUseGoogle ? (
+            <button className="wide" onClick={connect} disabled={connecting}>
+              {connecting ? 'Łączę z Dyskiem Google…' : 'Zaloguj przez Google'}
+            </button>
+          ) : (
+            <p className="error">Brak konfiguracji Google (VITE_GOOGLE_CLIENT_ID) – zobacz README.</p>
+          )}
+          {!isDemo && <a className="muted small" href="?demo">Zobacz wersję demo (bez logowania)</a>}
+        </div>
+      </div>
+    )
+  }
+
+  const current = recipes.find((r) => r.id === route.id)
+  let screen
+  if (route.page === 'nowy') {
+    screen = <RecipeWizard key="new" authors={authors} saving={saving} onSave={save} onCancel={() => history.back()} />
+  } else if (route.page === 'edytuj' && current) {
+    screen = <RecipeWizard key={current.id + current.updatedAt} recipe={current} authors={authors} saving={saving} onSave={save} onCancel={() => history.back()} />
+  } else if (route.page === 'przepis' && current) {
+    screen = <RecipeView recipe={current} onBack={() => go('#/')} onEdit={() => go(`#/edytuj/${current.id}`)} onDelete={() => remove(current)} />
+  } else {
+    screen = <RecipeList recipes={recipes} authors={authors} onOpen={(id) => go(`#/przepis/${id}`)} onAdd={() => go('#/nowy')} />
+  }
 
   return (
     <div className="app">
-      <header>
-        <h1>🍲 Książka kucharska</h1>
-        {status === 'gotowy' && (
-          <div className="header-actions">
-            <a href={sheetUrl} target="_blank" rel="noreferrer">Arkusz na Dysku</a>
-            <button className="link" onClick={refresh}>Odśwież</button>
-            <button className="link" onClick={disconnect}>Wyloguj</button>
+      <header className="topbar">
+        <button className="brand" onClick={() => go('#/')}>🍲 <span>Książka kucharska</span></button>
+        <details className="menu">
+          <summary aria-label="Menu">☰</summary>
+          <div className="menu-body">
+            <p className="muted small">Zalogowano: {session.user}{isDemo && ' · tryb demo'}</p>
+            {session.sheetUrl && <a href={session.sheetUrl} target="_blank" rel="noreferrer">Arkusz z przepisami</a>}
+            {session.folderUrl && <a href={session.folderUrl} target="_blank" rel="noreferrer">Folder na Dysku</a>}
+            <button className="ghost" onClick={refresh}>Odśwież</button>
+            {!isDemo && <button className="ghost" onClick={logout}>Wyloguj</button>}
           </div>
-        )}
+        </details>
       </header>
-
-      {error && <p className="error">{error}</p>}
-
-      {status !== 'gotowy' ? (
-        <section className="welcome">
-          <p>Przepisy są zapisywane w arkuszu Google w folderze książki kucharskiej na Twoim Dysku Google.</p>
-          {isConfigured() ? (
-            <button onClick={connect} disabled={status === 'ladowanie'}>
-              {status === 'ladowanie' ? 'Łączenie…' : 'Zaloguj przez Google'}
-            </button>
-          ) : (
-            <p className="error">Brak VITE_GOOGLE_CLIENT_ID – zobacz instrukcję w README.</p>
-          )}
-        </section>
-      ) : (
-        <main>
-          <aside>
-            <button onClick={() => { setEditing({}); setSelected(null) }}>+ Nowy przepis</button>
-            <input placeholder="Szukaj (nazwa, składnik, tag)…" value={query} onChange={(e) => setQuery(e.target.value)} />
-            <select value={category} onChange={(e) => setCategory(e.target.value)}>
-              <option value="">Wszystkie kategorie</option>
-              {categories.map((c) => <option key={c}>{c}</option>)}
-            </select>
-            <ul className="list">
-              {visible.map((r) => (
-                <li key={r.id}>
-                  <button className={r.id === selected ? 'item active' : 'item'} onClick={() => { setSelected(r.id); setEditing(null) }}>
-                    <strong>{r.tytul}</strong>
-                    {r.kategoria && <small>{r.kategoria}</small>}
-                  </button>
-                </li>
-              ))}
-              {!visible.length && <li className="muted">Brak przepisów.</li>}
-            </ul>
-          </aside>
-          <section className="content">
-            {editing ? (
-              <RecipeForm recipe={editing} categories={categories} saving={saving} onSave={handleSave} onCancel={() => setEditing(null)} />
-            ) : current ? (
-              <RecipeView recipe={current} onEdit={() => setEditing(current)} onDelete={() => handleDelete(current.id)} />
-            ) : (
-              <p className="muted">Wybierz przepis z listy albo dodaj nowy.</p>
-            )}
-          </section>
-        </main>
+      {error && (
+        <p className="error toast" onClick={() => setError('')}>{error} <small>(dotknij, aby zamknąć)</small></p>
       )}
+      {saving && savingMsg && <p className="saving-toast">{savingMsg}</p>}
+      <main>{screen}</main>
     </div>
   )
 }

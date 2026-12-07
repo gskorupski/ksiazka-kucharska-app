@@ -28,6 +28,7 @@ jobs:
         env:
           VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
           VITE_DRIVE_FOLDER_ID: ${{ vars.VITE_DRIVE_FOLDER_ID }}
+          VITE_VISION_API_KEY: ${{ vars.VITE_VISION_API_KEY }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
