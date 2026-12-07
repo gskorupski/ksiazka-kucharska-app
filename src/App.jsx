@@ -152,6 +152,7 @@ export default function App() {
 
   const current = recipes.find((r) => r.id === route.id)
   let screen
+  let isList = false
   if (route.page === 'nowy') {
     screen = <RecipeWizard key="new" authors={authors} saving={saving} onSave={save} onCancel={() => history.back()} />
   } else if (route.page === 'edytuj' && current) {
@@ -159,10 +160,10 @@ export default function App() {
   } else if (route.page === 'przepis' && current) {
     screen = <RecipeView recipe={current} onBack={() => go('#/')} onEdit={() => go(`#/edytuj/${current.id}`)} onDelete={() => remove(current)} />
   } else {
+    isList = true
     screen = <RecipeList recipes={recipes} authors={authors} onOpen={(id) => go(`#/przepis/${id}`)} onAdd={() => go('#/nowy')} />
   }
 
-  const isList = screen.type === RecipeList
   return (
     <div className={`app${isList ? ' paper' : ''}`}>
       <header className="topbar pad-top">

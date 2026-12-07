@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { formatChapterLabel, ids, lines } from '../lib/recipe.js'
+import { displayName, formatChapterLabel, ids, lines } from '../lib/recipe.js'
 import { splitTitle, toggleChecked } from '../lib/checklist.js'
 import { categoryColor } from '../lib/theme.js'
 import { Check, Clock, Users } from './Icon.jsx'
@@ -13,7 +13,7 @@ export default function RecipeSheet({ recipe, variant = 'screen', checkable = fa
   const interactive = !print
   const canCheck = checkable && interactive
 
-  const [first, second] = splitTitle(recipe.name?.trim() || 'Bez nazwy')
+  const [first, second] = splitTitle(displayName(recipe))
   const chapter = formatChapterLabel(recipe)
   const ingredients = lines(recipe.recipeIngredient)
   const steps = lines(recipe.recipeInstructions)

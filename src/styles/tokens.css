@@ -14,7 +14,7 @@
   --blad: #a1263a;
   --karta: #ffffff;
 
-  /* Aliasy dla istniejących reguł (usuwane razem ze styles.css) */
+  /* Aliasy dla istniejących reguł */
   --akcent: var(--granat);
   --akcent-jasny: #eceafb;
   --tlo: var(--papier);

@@ -7,9 +7,9 @@
 
 | Temat | Decyzja |
 |---|---|
-| Forma wydruku | **Segregator A5** – jedna kartka = jeden przepis (przód: przepis, tył: zdjęcie + historia) |
+| Forma wydruku | **Segregator A5** – jedna kartka = jeden przepis (przód: przepis, tył: zdjęcie + historia); wydruk w stylu zeszytu (wygląd C) |
 | Rozdziały | Według **kategorii**; numeracja w obrębie rozdziału (np. ZUPY · 03) |
-| Kolory | Kierunek: **lawenda → błękit → piasek → szafran** (łagodny gradient), tekst w ciemnej lawendzie. Dopracujemy później. |
+| Kolory | **Wygląd C „Zeszyt babci”**: lawenda `#7A72DC`, błękit `#93B6EC`, piasek `#D9CBB0`, szafran `#F3C677`, granat `#3E4A8F` (tekst i przyciski), brąz dopisków `#8A6A2C`, papier `#FCFAF4`. Tytuły Libre Bodoni, tekst Public Sans, dopiski Caveat (nigdy w składnikach i krokach). |
 | Odczyt ze zdjęcia | **Google Cloud Vision** (`DOCUMENT_TEXT_DETECTION`, język polski) wywoływane tokenem zalogowanej osoby; plan B: klucz API ograniczony do domeny i do Vision |
 | Bezpieczniki kosztów | Limit 100 odczytów dziennie, alert budżetu ok. 10 zł/mies. |
 | Kolejność | 1. Zbieranie (z OCR) → 2. Wygląd → 3. Segregator (druk) → 4. Wygoda |
@@ -65,17 +65,22 @@ Przy przepisie widać, kto dodał i kto ostatnio zmieniał.
 
 ## Wygląd książki
 
-Wzór: czysta, nowoczesna rozkładówka z dużą ilością światła.
+Styl **„Zeszyt babci”** (wygląd C): ciepły papier w linie, jak zeszyt z przepisami.
 
-- **Format A5, rozkładówka:**
-  - lewa strona – zdjęcie potrawy na całą stronę (gdy go brak: zdjęcie oryginalnej kartki albo historia przepisu),
-  - prawa strona – składniki małymi wersalikami u góry, obok porcje / czas / od kogo;
-    duży kolorowy tytuł z pogrubionym pierwszym słowem; przygotowanie lekką czcionką;
-    numer strony z kreską i pionowa nazwa rozdziału przy krawędzi.
-- **Do tego:** strona tytułowa, spis treści z numerami stron, strony otwierające rozdziały,
-  na końcu puste strony z liniami w tym samym stylu.
-- Bierzemy układ i klimat, nie kopiujemy grafik ani oznaczeń cudzej książki. Kolor akcentu i czcionki – nasze
-  (lub z projektu koleżanki). Style druku w jednym pliku, łatwym do podmiany.
+- **Papier:** kolor `#FCFAF4`, linie w błękicie (ok. 28% krycia) co 32 px, pionowy margines w kolorze szafranu.
+  Pod polami formularzy i tekstem przepisu tło jest gładkie, żeby tekst był czytelny.
+- **Czcionki:** tytuły Libre Bodoni (pogrubione pierwsze słowo, reszta kursywą), tekst i interfejs Public Sans,
+  dopiski (podpis „— Babcia Gienia”, napis „przepisy Skorupskich”) Caveat. Caveat nie występuje w składnikach,
+  krokach ani przyciskach.
+- **Rozdziały:** etykieta „ZUPY · 03” nad tytułem (kategoria + numer w rozdziale), kolorowe zakładki kategorii
+  na liście; kolory zakładek to lawenda, błękit, piasek i szafran oraz odcienie pośrednie.
+- **Kartka przepisu:** tytuł, dopisek, porcje i czas, zdjęcie potrawy jako polaroid z podpisem, składniki
+  (na ekranie z odhaczaniem), przygotowanie, historia, zdjęcia oryginału.
+- **Lista:** „karteczki” z taśmą w kolorze kategorii; lekkie przekrzywienie tylko w ozdobnikach, nigdy w tekście.
+- **Zasady:** tekst główny co najmniej 16 px, kontrast co najmniej 4,5:1, elementy do stukania co najmniej 44×44 px,
+  ikony wyłącznie Lucide (bez emoji), `prefers-reduced-motion` wyłącza animacje.
+- **Druk (etap 3):** format A5, ten sam styl zeszytu; strona tytułowa, spis treści, strony otwierające rozdziały
+  i puste strony w linie. Style w osobnych plikach (`src/styles/`), łatwych do podmiany.
 
 ## Klocki (technologia)
 

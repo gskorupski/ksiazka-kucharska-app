@@ -42,6 +42,13 @@ export default function RecipeList({ recipes, authors, onOpen, onAdd }) {
 
   const toTranscribe = recipes.filter((r) => r.status === 'do-przepisania').length
   const activeFilters = (author ? 1 : 0) + (status ? 1 : 0)
+  const filtersActive = Boolean(query.trim() || category || author || status)
+  function clearFilters() {
+    setQuery('')
+    setCategory('')
+    setAuthor('')
+    setStatus('')
+  }
   let index = 0
 
   return (
@@ -105,10 +112,10 @@ export default function RecipeList({ recipes, authors, onOpen, onAdd }) {
           <ul className="cards">
             {g.items.map((r) => {
               const label = formatChapterLabel(r)
-              const hasNumber = label.includes('·')
-              const tilt = index++ % 2 ? 'tilt-b' : 'tilt-a'
+              const hasNumber = Boolean(r.recipeCategory) && Number.isFinite(parseInt(r.position, 10))
+              const tilt = index++ % 2 ? 'tilt-b' : ''
               return (
-                <li key={r.id} className={tilt}>
+                <li key={r.id} className={tilt || undefined}>
                   <button className="card" onClick={() => onOpen(r.id)}>
                     <span className="tape" style={{ background: categoryColor(r.recipeCategory) }} aria-hidden="true" />
                     {hasNumber && <span className="card-label">{label}</span>}
@@ -125,6 +132,14 @@ export default function RecipeList({ recipes, authors, onOpen, onAdd }) {
           </ul>
         </section>
       ))}
+
+      {recipes.length > 0 && visible.length === 0 && (
+        <div className="empty">
+          <p><strong>Nic nie znaleziono</strong></p>
+          <p className="muted">Spróbuj innego słowa albo zmień filtry.</p>
+          {filtersActive && <button type="button" className="secondary" onClick={clearFilters}>Wyczyść filtry</button>}
+        </div>
+      )}
 
       {recipes.length === 0 && (
         <div className="empty">

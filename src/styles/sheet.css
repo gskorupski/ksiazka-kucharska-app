@@ -1,5 +1,5 @@
 /* Kartka przepisu (RecipeSheet) i widok przepisu. */
-.recipe { padding-left: 0; padding-right: 0; position: relative; }
+.recipe { padding: 0 0 calc(2rem + var(--safe-bottom)); position: relative; }
 .recipe::before {
   content: ''; position: absolute; top: 0; bottom: 0; left: calc(var(--papier-margines-x) - 1rem); width: 1.5px;
   background: var(--papier-margines-kolor); pointer-events: none;

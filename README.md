@@ -1,4 +1,4 @@
-# 🍲 Rodzinna książka kucharska
+# Rodzinna książka kucharska
 
 Strona www (dostosowana do telefonu) do zbierania rodzinnych przepisów: fotografujemy kartki z zeszytów,
 **Google Cloud Vision** odczytuje tekst, poprawiamy go i zapisujemy. Docelowo przepisy drukujemy jako
@@ -77,13 +77,26 @@ npm install
 npm run dev                  # http://localhost:5173/ksiazka-kucharska-app/  (demo: dopisz ?demo)
 ```
 
+## Testy
+
+```bash
+npm test                                   # testy jednostkowe (Vitest)
+npm run build && npx vite preview --port 4173 &
+node scripts/e2e-demo.cjs /tmp/e2e         # test e2e w trybie demo (Playwright, iPhone 13); wypisuje OK
+```
+
+Test e2e zapisuje zrzuty ekranu `e2e-*.png` do podanego katalogu. Wymaga zainstalowanego Playwrighta
+(`npm i -D playwright` lub globalnie) i nie działa w CI.
+
 ## Struktura
 
 ```
 src/
   backend/      auth.js (logowanie Google), google.js (arkusz, Dysk, Vision), demo.js (tryb demo)
   components/   lista, widok przepisu, kreator dodawania, przypisywanie linii z OCR, zdjęcia
+  styles/       tokeny, podstawy, lista, kartka przepisu, kreator (styl „Zeszyt babci”)
   lib/          model przepisu (pola wg schema.org/Recipe), podział tekstu z OCR, zmniejszanie zdjęć
+scripts/        e2e-demo.cjs (test e2e)
 docs/PLAN.md    plan, decyzje, etapy
 ```
 

@@ -13,7 +13,6 @@ import './styles/base.css'
 import './styles/list.css'
 import './styles/sheet.css'
 import './styles/wizard.css'
-import './styles.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

@@ -24,6 +24,18 @@ describe('assignPosition', () => {
   })
   it('nadaje numer przepisowi z pustym position', () =>
     expect(assignPosition({ id: 'a', recipeCategory: 'Zupy' }, { id: 'a', recipeCategory: 'Zupy', position: '' }, all)).toBe('4'))
+  it('powrót do starej kategorii nie odzyskuje starego numeru', () => {
+    const a = { id: 'm', recipeCategory: 'Zupy', position: '3' }
+    const list = [...all.filter((r) => r.id !== 'm'), a, { id: 'p', recipeCategory: 'Pieczywo', position: '1' }]
+    const inBread = assignPosition({ id: 'm', recipeCategory: 'Pieczywo' }, a, list)
+    expect(inBread).toBe('2')
+    const moved = { ...a, recipeCategory: 'Pieczywo', position: inBread }
+    const back = assignPosition({ id: 'm', recipeCategory: 'Zupy' }, moved, list.map((r) => (r.id === 'm' ? moved : r)))
+    expect(back).toBe('4')
+    expect(back).not.toBe('3')
+  })
+  it('kategoria wyczyszczona → pusty numer', () =>
+    expect(assignPosition({ id: 'a', recipeCategory: '' }, { id: 'a', recipeCategory: 'Zupy', position: '1' }, all)).toBe(''))
   it('nadaje numer nowemu przepisowi', () =>
     expect(assignPosition({ recipeCategory: 'Zupy' }, undefined, all)).toBe('4'))
 })
