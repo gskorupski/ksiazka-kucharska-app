@@ -11,6 +11,7 @@ import '@fontsource/caveat/700.css'
 import './styles/tokens.css'
 import './styles/base.css'
 import './styles/list.css'
+import './styles/sheet.css'
 import './styles.css'
 
 createRoot(document.getElementById('root')).render(
