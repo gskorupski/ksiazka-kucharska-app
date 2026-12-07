@@ -113,7 +113,7 @@ export default function RecipeList({ recipes, authors, onOpen, onAdd }) {
                     <span className="tape" style={{ background: categoryColor(r.recipeCategory) }} aria-hidden="true" />
                     {hasNumber && <span className="card-label">{label}</span>}
                     <strong className="card-title">{displayName(r)}</strong>
-                    {r.author && <span className="hand card-who">od {r.author}</span>}
+                    {r.author && <span className="hand card-who">— {r.author}</span>}
                     <span className="card-status">
                       {statusLabel(r.status)}
                       {r.status === 'gotowy' && <Check size={14} strokeWidth={2.5} />}
