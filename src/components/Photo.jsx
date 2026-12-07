@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { X } from './Icon.jsx'
 import { backend } from '../backend/index.js'
 
 // Zdjęcie z Dysku (po id) albo lokalne (blob jeszcze niewysłany).
@@ -39,7 +40,7 @@ export function Lightbox({ photo, onClose }) {
     <div className="lightbox" role="dialog" aria-modal="true">
       <div className="lightbox-bar">
         <button className="ghost light" onClick={() => setZoom(!zoom)}>{zoom ? 'Dopasuj' : 'Powiększ'}</button>
-        <button className="ghost light" onClick={onClose} aria-label="Zamknij">✕</button>
+        <button className="ghost light" onClick={onClose} aria-label="Zamknij"><X /></button>
       </div>
       <div className={zoom ? 'lightbox-body zoomed' : 'lightbox-body'}>
         <Photo photo={photo} />

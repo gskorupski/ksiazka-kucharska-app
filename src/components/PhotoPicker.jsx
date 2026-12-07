@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { prepareImage } from '../lib/image.js'
+import { Camera, X } from './Icon.jsx'
 import Photo, { Lightbox } from './Photo.jsx'
 
 // Wybór zdjęć: na telefonie przycisk otwiera aparat albo galerię.
@@ -36,14 +37,14 @@ export default function PhotoPicker({ photos, onChange, multiple = true, label, 
           {photos.map((p, i) => (
             <div className="thumb" key={p.id || p.key}>
               <Photo photo={p} onClick={() => setPreview(p)} />
-              <button type="button" className="thumb-remove" onClick={() => removeAt(i)} aria-label="Usuń zdjęcie">✕</button>
+              <button type="button" className="thumb-remove" onClick={() => removeAt(i)} aria-label="Usuń zdjęcie"><X size={18} /></button>
             </div>
           ))}
         </div>
       )}
       {(multiple || photos.length === 0) && (
         <button type="button" className="big-action" onClick={() => input.current.click()} disabled={busy}>
-          <span className="big-action-icon">📷</span>
+          <span className="big-action-icon"><Camera size={28} /></span>
           <span>
             <strong>{busy ? 'Przygotowuję zdjęcie…' : label}</strong>
             {hint && <small>{hint}</small>}
@@ -51,7 +52,7 @@ export default function PhotoPicker({ photos, onChange, multiple = true, label, 
         </button>
       )}
       {!multiple && photos.length > 0 && (
-        <button type="button" className="secondary" onClick={() => input.current.click()} disabled={busy}>Zmień zdjęcie</button>
+        <button type="button" className="secondary action" onClick={() => input.current.click()} disabled={busy}><Camera size={20} />Zmień zdjęcie</button>
       )}
       {error && <p className="error">{error}</p>}
       <input ref={input} type="file" accept="image/*" multiple={multiple} hidden onChange={pick} />

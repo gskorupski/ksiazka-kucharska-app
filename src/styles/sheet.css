@@ -11,7 +11,7 @@
 .badge.status-do-przepisania { background: #fdf4e1; color: #7a5a12; }
 .credits { margin: 1.5rem 0 0; padding: 0 1rem 0 2.4rem; position: relative; }
 .recipe .row-actions { padding: 0 1rem 0 2.4rem; position: relative; }
-.row-actions button { display: inline-flex; align-items: center; gap: 0.4rem; }
+.recipe .row-actions button { display: inline-flex; align-items: center; gap: 0.4rem; }
 .recipe .row-actions button.danger { background: var(--papier); }
 
 /* Kartka */

@@ -4,6 +4,9 @@ import { CATEGORIES, STATUSES, autoStatus, emptyRecipe, ids, lines } from '../li
 import { buildFields, classifyLines } from '../lib/ocrLines.js'
 import PhotoPicker from './PhotoPicker.jsx'
 import LineAssigner from './LineAssigner.jsx'
+import RecipeSheet from './RecipeSheet.jsx'
+import { categoryColor } from '../lib/theme.js'
+import { Check, ChevronLeft, ChevronRight, Save, Sparkles } from './Icon.jsx'
 import Photo, { Lightbox } from './Photo.jsx'
 
 const STEPS = ['Oryginał', 'Przepisanie', 'Szczegóły', 'Zdjęcie potrawy']
@@ -51,16 +54,16 @@ export default function RecipeWizard({ recipe, authors, saving, onSave, onCancel
   const last = step === STEPS.length - 1
 
   return (
-    <div className="wizard">
+    <div className="wizard paper-plain">
       <div className="wizard-head">
-        <button className="ghost" onClick={onCancel}>← Anuluj</button>
+        <button className="ghost" onClick={onCancel}><ChevronLeft size={20} />Anuluj</button>
         <h2>{isNew ? 'Nowy przepis' : 'Edycja przepisu'}</h2>
       </div>
 
       <ol className="stepper">
         {STEPS.map((s, i) => (
           <li key={s} className={i === step ? 'current' : i < step ? 'done' : ''}>
-            <button type="button" onClick={() => setStep(i)}>
+            <button type="button" onClick={() => setStep(i)} aria-current={i === step ? 'step' : undefined}>
               <span className="dot">{i + 1}</span>
               <span className="label">{s}</span>
             </button>
@@ -98,7 +101,7 @@ export default function RecipeWizard({ recipe, authors, saving, onSave, onCancel
                 </div>
                 {!ocrState.lines && (
                   <button type="button" className="big-action" onClick={readText} disabled={ocrState.busy}>
-                    <span className="big-action-icon">✨</span>
+                    <span className="big-action-icon"><Sparkles size={28} /></span>
                     <span>
                       <strong>{ocrState.busy ? 'Odczytuję tekst…' : 'Odczytaj tekst ze zdjęcia'}</strong>
                       <small>Google Cloud Vision – potem tylko poprawiasz</small>
@@ -137,14 +140,14 @@ export default function RecipeWizard({ recipe, authors, saving, onSave, onCancel
             </label>
             <div className="quick-picks">
               {authors.map((a) => (
-                <button type="button" key={a} className={form.author === a ? 'chip on' : 'chip'} onClick={() => setValue('author', a)}>{a}</button>
+                <button type="button" key={a} className={form.author === a ? 'chip on' : 'chip'} aria-pressed={form.author === a} onClick={() => setValue('author', a)}>{form.author === a && <Check size={16} strokeWidth={3} />}{a}</button>
               ))}
             </div>
             <fieldset>
               <legend>Kategoria (rozdział w segregatorze)</legend>
               <div className="quick-picks">
                 {CATEGORIES.map((c) => (
-                  <button type="button" key={c} className={form.recipeCategory === c ? 'chip on' : 'chip'} onClick={() => setValue('recipeCategory', c)}>{c}</button>
+                  <button type="button" key={c} className={form.recipeCategory === c ? 'chip cat on' : 'chip cat'} style={{ background: categoryColor(c) }} aria-pressed={form.recipeCategory === c} onClick={() => setValue('recipeCategory', c)}>{form.recipeCategory === c && <Check size={16} strokeWidth={3} />}{c}</button>
                 ))}
               </div>
             </fieldset>
@@ -162,7 +165,7 @@ export default function RecipeWizard({ recipe, authors, saving, onSave, onCancel
               <legend>Status</legend>
               <div className="quick-picks">
                 {STATUSES.map((s) => (
-                  <button type="button" key={s.id} className={autoStatus(form) === s.id ? 'chip on' : 'chip'} onClick={() => setValue('status', s.id)}>{s.label}</button>
+                  <button type="button" key={s.id} className={autoStatus(form) === s.id ? 'chip on' : 'chip'} aria-pressed={autoStatus(form) === s.id} onClick={() => setValue('status', s.id)}>{autoStatus(form) === s.id && <Check size={16} strokeWidth={3} />}{s.label}</button>
                 ))}
               </div>
             </fieldset>
@@ -177,14 +180,18 @@ export default function RecipeWizard({ recipe, authors, saving, onSave, onCancel
             {(lines(form.recipeIngredient).length === 0 && lines(form.recipeInstructions).length === 0) && (
               <p className="muted small">Przepis nie ma jeszcze składników ani kroków – zapisze się jako „Do przepisania”.</p>
             )}
+            <h3 className="preview-h">Tak będzie wyglądać</h3>
+            <div className="preview-sheet paper-plain">
+              <RecipeSheet recipe={{ ...form, image: dish[0]?.id || '' }} variant="screen" checkable={false} />
+            </div>
           </section>
         )}
       </div>
 
       <div className="wizard-foot">
-        <button type="button" className="secondary" onClick={() => setStep(step - 1)} disabled={step === 0 || saving}>Wstecz</button>
-        {!last && <button type="button" className="secondary" onClick={() => setStep(step + 1)} disabled={saving}>Dalej</button>}
-        <button type="button" onClick={save} disabled={saving}>{saving ? 'Zapisuję…' : 'Zapisz'}</button>
+        <button type="button" className="secondary action" onClick={() => setStep(step - 1)} disabled={step === 0 || saving}><ChevronLeft size={20} />Wstecz</button>
+        {!last && <button type="button" className="secondary action" onClick={() => setStep(step + 1)} disabled={saving}>Dalej<ChevronRight size={20} /></button>}
+        <button type="button" className="action" onClick={save} disabled={saving}><Save size={20} />{saving ? 'Zapisuję…' : 'Zapisz'}</button>
       </div>
 
       <Lightbox photo={preview} onClose={() => setPreview(null)} />

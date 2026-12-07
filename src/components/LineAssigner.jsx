@@ -1,3 +1,4 @@
+import { Check } from './Icon.jsx'
 import { TYPES } from '../lib/ocrLines.js'
 
 // Odczytane linie tekstu: każdą oznaczamy jako nazwę, składnik, krok albo pomijamy.
@@ -21,6 +22,7 @@ export default function LineAssigner({ lines, onChange, onApply, onCancel }) {
                   aria-pressed={l.type === t.id}
                   onClick={() => setType(i, t.id)}
                 >
+                  {l.type === t.id && <Check size={14} strokeWidth={3} />}
                   {t.label}
                 </button>
               ))}
@@ -29,7 +31,7 @@ export default function LineAssigner({ lines, onChange, onApply, onCancel }) {
         ))}
       </ol>
       <div className="row-actions">
-        <button type="button" onClick={onApply}>Wstaw do pól</button>
+        <button type="button" className="action" onClick={onApply}><Check size={20} />Wstaw do pól</button>
         <button type="button" className="secondary" onClick={onCancel}>Anuluj</button>
       </div>
     </div>
