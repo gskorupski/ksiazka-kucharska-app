@@ -11,13 +11,15 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
+      // Czcionki: tylko podzbiory latin i latin-ext (pasują do polskich znaków).
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,ico}', '**/*-latin-*.woff2'] },
       manifest: {
         name: 'Rodzinna książka kucharska',
         short_name: 'Przepisy',
         description: 'Rodzinne przepisy w jednym miejscu',
         lang: 'pl',
         theme_color: '#7a72dc',
-        background_color: '#f7f5f1',
+        background_color: '#FCFAF4',
         display: 'standalone',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },

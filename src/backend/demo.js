@@ -26,14 +26,31 @@ const SEED = [
     recipeInstructions: 'Zagnieść ciasto z mąki, wody i szczypty soli.\nZiemniaki ugotować i przecisnąć z twarogiem.\nCebulę zeszklić, połowę dodać do farszu, doprawić.\nRozwałkować ciasto, wycinać krążki, nakładać farsz i lepić.\nGotować w osolonej wodzie 2–3 minuty od wypłynięcia.',
     description: 'Lepione zawsze w sobotę, całą rodziną przy dużym stole.', keywords: 'święta',
     image: '', originals: '', status: 'gotowy', createdBy: 'Demo', createdAt: '2026-12-01T10:00:00Z',
-    updatedBy: 'Demo', updatedAt: '2026-12-01T10:00:00Z',
+    updatedBy: 'Demo', updatedAt: '2026-12-01T10:00:00Z', position: '1',
   },
   {
     id: 'demo-2', name: 'Sernik mamy', author: 'Mama', recipeCategory: 'Ciasta i desery',
     recipeYield: '12', totalTime: '1,5 h', recipeIngredient: '1 kg twarogu\n5 jajek\n1 szklanka cukru\n100 g masła',
     recipeInstructions: 'Utrzeć masło z cukrem.\nDodawać po jajku i twaróg.\nPiec 60 minut w 170°C.',
     description: '', keywords: '', image: '', originals: '', status: 'szkic', createdBy: 'Demo',
-    createdAt: '2026-12-02T10:00:00Z', updatedBy: 'Demo', updatedAt: '2026-12-02T10:00:00Z',
+    createdAt: '2026-12-02T10:00:00Z', updatedBy: 'Demo', updatedAt: '2026-12-02T10:00:00Z', position: '1',
+  },
+  {
+    id: 'demo-3', name: 'Zupa ogórkowa', author: 'Babcia Celinka', recipeCategory: 'Zupy',
+    recipeYield: '4', totalTime: '45 min', recipeIngredient: '4 ogórki kiszone\n1 l wywaru\n3 ziemniaki\n1 marchewka',
+    recipeInstructions: 'Ugotować warzywa w wywarze.\nDodać starte ogórki i gotować 15 minut.',
+    description: '', keywords: '', image: '', originals: '', status: 'gotowy', createdBy: 'Demo',
+    createdAt: '2026-12-03T10:00:00Z', updatedBy: 'Demo', updatedAt: '2026-12-03T10:00:00Z', position: '1',
+  },
+  {
+    // Bardzo długa nazwa i składnik – sprawdzają zawijanie tekstu na wąskim ekranie (test e2e).
+    id: 'demo-long',
+    name: 'Tradycyjna wigilijna zupa grzybowa z suszonych borowików zbieranych jesienią w lesie za domem dziadków, z łazankami',
+    author: 'Babcia Gienia', recipeCategory: 'Zupy', recipeYield: '8', totalTime: '2 h',
+    recipeIngredient: '100 g suszonych borowików namoczonych przez całą noc w zimnej wodzie, a następnie ugotowanych razem z włoszczyzną, liściem laurowym i ziarnami ziela angielskiego\n2 cebule\nłazanki',
+    recipeInstructions: 'Grzyby ugotować w wodzie z moczenia.\nDodać cebulę i przyprawy, gotować 40 minut.\nPodawać z łazankami.',
+    description: '', keywords: 'wigilia', image: '', originals: '', status: 'szkic', createdBy: 'Demo',
+    createdAt: '2026-12-04T10:00:00Z', updatedBy: 'Demo', updatedAt: '2026-12-04T10:00:00Z', position: '2',
   },
 ]
 

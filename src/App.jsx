@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { backend, canUseGoogle, isDemo } from './backend/index.js'
-import { DEFAULT_AUTHORS } from './lib/recipe.js'
+import { DEFAULT_AUTHORS, assignPosition } from './lib/recipe.js'
 import RecipeList from './components/RecipeList.jsx'
+import { Menu, FileSpreadsheet, Folder, RefreshCw, LogOut } from './components/Icon.jsx'
 import RecipeView from './components/RecipeView.jsx'
 import RecipeWizard from './components/RecipeWizard.jsx'
 
@@ -100,6 +101,7 @@ export default function App() {
         updatedAt: now,
         createdBy: recipe.createdBy || session.user,
         createdAt: recipe.createdAt || now,
+        position: assignPosition(recipe, recipes.find((r) => r.id === recipe.id), recipes),
       }
       if (recipe.id) await backend.update(record, recipe.updatedAt)
       else await backend.add(record)
@@ -127,22 +129,22 @@ export default function App() {
 
   if (!session) {
     return (
-      <div className="login">
-        <div className="login-card">
-          <div className="logo">🍲</div>
-          <h1>Rodzinna<br /><span>książka kucharska</span></h1>
-          <p>Zbieramy rodzinne przepisy w jednym miejscu, żeby wydrukować je jako segregator i dopisywać kolejne.</p>
+      <div className="login paper pad-top pad-bottom">
+        <div className="login-inner">
+          <p className="hand kicker">przepisy Skorupskich</p>
+          <h1 className="title login-title">Rodzinna książka <i>kucharska</i></h1>
+          <p className="login-desc">Zbieramy rodzinne przepisy w jednym miejscu, żeby wydrukować je jako segregator i dopisywać kolejne.</p>
           {error && <p className="error">{error}</p>}
           {isDemo ? (
             <p className="muted">Uruchamiam wersję demo…</p>
           ) : canUseGoogle ? (
-            <button className="wide" onClick={connect} disabled={connecting}>
+            <button className="wide login-btn" onClick={connect} disabled={connecting}>
               {connecting ? 'Łączę z Dyskiem Google…' : 'Zaloguj przez Google'}
             </button>
           ) : (
             <p className="error">Brak konfiguracji Google (VITE_GOOGLE_CLIENT_ID) – zobacz README.</p>
           )}
-          {!isDemo && <a className="muted small" href="?demo">Zobacz wersję demo (bez logowania)</a>}
+          {!isDemo && <a className="demo-link" href="?demo">Zobacz wersję demo (bez logowania)</a>}
         </div>
       </div>
     )
@@ -150,6 +152,7 @@ export default function App() {
 
   const current = recipes.find((r) => r.id === route.id)
   let screen
+  let isList = false
   if (route.page === 'nowy') {
     screen = <RecipeWizard key="new" authors={authors} saving={saving} onSave={save} onCancel={() => history.back()} />
   } else if (route.page === 'edytuj' && current) {
@@ -157,21 +160,22 @@ export default function App() {
   } else if (route.page === 'przepis' && current) {
     screen = <RecipeView recipe={current} onBack={() => go('#/')} onEdit={() => go(`#/edytuj/${current.id}`)} onDelete={() => remove(current)} />
   } else {
+    isList = true
     screen = <RecipeList recipes={recipes} authors={authors} onOpen={(id) => go(`#/przepis/${id}`)} onAdd={() => go('#/nowy')} />
   }
 
   return (
-    <div className="app">
-      <header className="topbar">
-        <button className="brand" onClick={() => go('#/')}>🍲 <span>Książka kucharska</span></button>
+    <div className={`app${isList ? ' paper' : ''}`}>
+      <header className="topbar pad-top">
+        <button className="brand" onClick={() => go('#/')}>Książka kucharska</button>
         <details className="menu">
-          <summary aria-label="Menu">☰</summary>
+          <summary aria-label="Menu"><Menu /></summary>
           <div className="menu-body">
             <p className="muted small">Zalogowano: {session.user}{isDemo && ' · tryb demo'}</p>
-            {session.sheetUrl && <a href={session.sheetUrl} target="_blank" rel="noreferrer">Arkusz z przepisami</a>}
-            {session.folderUrl && <a href={session.folderUrl} target="_blank" rel="noreferrer">Folder na Dysku</a>}
-            <button className="ghost" onClick={refresh}>Odśwież</button>
-            {!isDemo && <button className="ghost" onClick={logout}>Wyloguj</button>}
+            {session.sheetUrl && <a href={session.sheetUrl} target="_blank" rel="noreferrer"><FileSpreadsheet size={20} /> Arkusz z przepisami</a>}
+            {session.folderUrl && <a href={session.folderUrl} target="_blank" rel="noreferrer"><Folder size={20} /> Folder na Dysku</a>}
+            <button className="ghost" onClick={refresh}><RefreshCw size={20} /> Odśwież</button>
+            {!isDemo && <button className="ghost" onClick={logout}><LogOut size={20} /> Wyloguj</button>}
           </div>
         </details>
       </header>
