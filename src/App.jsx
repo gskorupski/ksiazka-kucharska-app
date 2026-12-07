@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { backend, canUseGoogle, isDemo } from './backend/index.js'
-import { DEFAULT_AUTHORS } from './lib/recipe.js'
+import { DEFAULT_AUTHORS, assignPosition } from './lib/recipe.js'
 import RecipeList from './components/RecipeList.jsx'
 import RecipeView from './components/RecipeView.jsx'
 import RecipeWizard from './components/RecipeWizard.jsx'
@@ -100,6 +100,7 @@ export default function App() {
         updatedAt: now,
         createdBy: recipe.createdBy || session.user,
         createdAt: recipe.createdAt || now,
+        position: assignPosition(recipe, recipes.find((r) => r.id === recipe.id), recipes),
       }
       if (recipe.id) await backend.update(record, recipe.updatedAt)
       else await backend.add(record)
