@@ -37,19 +37,18 @@ export default function RecipeSheet({ recipe, variant = 'screen', checkable = fa
             {recipe.totalTime && <li><Clock size={16} /> {recipe.totalTime}</li>}
           </ul>
         )}
+        {!recipe.image && signature && <p className="sheet-sign hand">{signature}</p>}
         {tags.length > 0 && <p className="sheet-tags">{tags.map((t) => <span key={t} className="tag">{t}</span>)}</p>}
       </header>
 
-      {(recipe.image || signature) && (
+      {recipe.image && (
         <figure className="polaroid">
-          {recipe.image && (
-            <Photo
-              photo={{ id: recipe.image }}
-              alt={`Zdjęcie: ${recipe.name || 'potrawa'}`}
-              className="polaroid-img"
-              onClick={open({ id: recipe.image })}
-            />
-          )}
+          <Photo
+            photo={{ id: recipe.image }}
+            alt={`Zdjęcie: ${recipe.name || 'potrawa'}`}
+            className="polaroid-img"
+            onClick={open({ id: recipe.image })}
+          />
           {signature && <figcaption className="polaroid-cap hand">{signature}</figcaption>}
         </figure>
       )}
