@@ -107,7 +107,7 @@ export default function App() {
 
       {status !== 'gotowy' ? (
         <section className="welcome">
-          <p>Przepisy są zapisywane w arkuszu Google na Twoim Dysku Google. Aplikacja widzi tylko ten jeden arkusz.</p>
+          <p>Przepisy są zapisywane w arkuszu Google w folderze książki kucharskiej na Twoim Dysku Google.</p>
           {isConfigured() ? (
             <button onClick={connect} disabled={status === 'ladowanie'}>
               {status === 'ladowanie' ? 'Łączenie…' : 'Zaloguj przez Google'}

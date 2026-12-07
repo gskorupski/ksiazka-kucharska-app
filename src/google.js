@@ -1,14 +1,14 @@
 // Logowanie Google (Google Identity Services) i baza przepisów w arkuszu Google na Dysku.
 //
-// Zakres drive.file daje aplikacji dostęp WYŁĄCZNIE do plików, które sama utworzyła,
-// więc reszta Dysku użytkownika pozostaje dla niej niewidoczna.
+// Arkusz-baza leży w wybranym folderze na Dysku (DRIVE_FOLDER_ID). Żeby móc tworzyć i czytać
+// pliki w folderze, którego aplikacja sama nie utworzyła, potrzebny jest pełny zakres "drive".
 
 const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID
-const SCOPES = 'https://www.googleapis.com/auth/drive.file'
+const DRIVE_FOLDER_ID = import.meta.env.VITE_DRIVE_FOLDER_ID || '1Y6uXxNSCWfxfHDgVfBthRuu_t8Ms7ZjR'
+const SCOPES = 'https://www.googleapis.com/auth/drive'
 const SPREADSHEET_NAME = 'Książka kucharska – baza'
 const SHEET = 'Przepisy'
 const COLUMNS = ['id', 'tytul', 'kategoria', 'porcje', 'czas', 'skladniki', 'przygotowanie', 'tagi', 'zmieniono']
-const LS_SHEET_ID = 'kk.spreadsheetId'
 
 let tokenClient = null
 let accessToken = null
@@ -72,37 +72,45 @@ async function api(url, options = {}) {
 }
 
 async function findSpreadsheet() {
-  const cached = localStorage.getItem(LS_SHEET_ID)
-  if (cached) {
-    try {
-      await api(`https://sheets.googleapis.com/v4/spreadsheets/${cached}?fields=spreadsheetId`)
-      return cached
-    } catch {
-      localStorage.removeItem(LS_SHEET_ID)
-    }
-  }
   const q = encodeURIComponent(
-    `name='${SPREADSHEET_NAME}' and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false`,
+    `name='${SPREADSHEET_NAME}' and '${DRIVE_FOLDER_ID}' in parents and ` +
+      `mimeType='application/vnd.google-apps.spreadsheet' and trashed=false`,
   )
-  const found = await api(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)&pageSize=1`)
+  const found = await api(
+    `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)&pageSize=1` +
+      '&supportsAllDrives=true&includeItemsFromAllDrives=true',
+  )
   if (found.files?.length) return found.files[0].id
 
-  const created = await api('https://sheets.googleapis.com/v4/spreadsheets', {
+  // Nowy arkusz tworzymy przez Drive API, bo tylko ono pozwala od razu wskazać folder.
+  const created = await api('https://www.googleapis.com/drive/v3/files?supportsAllDrives=true', {
     method: 'POST',
     body: JSON.stringify({
-      properties: { title: SPREADSHEET_NAME, locale: 'pl_PL' },
-      sheets: [{ properties: { title: SHEET, gridProperties: { frozenRowCount: 1 } } }],
+      name: SPREADSHEET_NAME,
+      mimeType: 'application/vnd.google-apps.spreadsheet',
+      parents: [DRIVE_FOLDER_ID],
     }),
   })
-  await writeRows(created.spreadsheetId, [])
-  return created.spreadsheetId
+  const meta = await api(`https://sheets.googleapis.com/v4/spreadsheets/${created.id}?fields=sheets.properties.sheetId`)
+  await api(`https://sheets.googleapis.com/v4/spreadsheets/${created.id}:batchUpdate`, {
+    method: 'POST',
+    body: JSON.stringify({
+      requests: [{
+        updateSheetProperties: {
+          properties: { sheetId: meta.sheets[0].properties.sheetId, title: SHEET, gridProperties: { frozenRowCount: 1 } },
+          fields: 'title,gridProperties.frozenRowCount',
+        },
+      }],
+    }),
+  })
+  await writeRows(created.id, [])
+  return created.id
 }
 
 let spreadsheetId = null
 
 export async function openDatabase() {
   spreadsheetId = await findSpreadsheet()
-  localStorage.setItem(LS_SHEET_ID, spreadsheetId)
   return `https://docs.google.com/spreadsheets/d/${spreadsheetId}/edit`
 }
 
