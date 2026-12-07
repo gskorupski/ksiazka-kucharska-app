@@ -1,34 +1,6 @@
 /* Style składników (etap 1); fundament jest w styles/tokens.css i base.css. Usuwany w Task 6. */
 .error { background: #fbe9ec; color: var(--blad); padding: 0.75rem 1rem; border-radius: 12px; }
 
-/* Logowanie */
-.login { min-height: 100dvh; display: grid; place-items: center; padding: 1.25rem; background: var(--gradient); }
-.login-card {
-  width: 100%; max-width: 420px; background: var(--karta); border-radius: 24px; padding: 2rem 1.5rem;
-  text-align: center; display: flex; flex-direction: column; gap: 1rem; box-shadow: 0 20px 50px rgba(62, 74, 143, 0.25);
-}
-.logo { font-size: 3rem; }
-.login h1 { margin: 0; color: var(--akcent); font-size: 2rem; font-weight: 800; }
-.login h1 span { font-weight: 300; }
-.login p { margin: 0; }
-
-/* Pasek górny */
-.app { max-width: 760px; margin: 0 auto; min-height: 100dvh; }
-.topbar {
-  position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center;
-  padding: 0.5rem 1rem; background: rgba(247, 245, 241, 0.92); backdrop-filter: blur(8px);
-  border-bottom: 3px solid transparent; border-image: var(--gradient) 1;
-}
-.brand { background: none; color: var(--akcent); padding: 0; font-size: 1.1rem; font-weight: 800; }
-.menu { position: relative; }
-.menu summary { list-style: none; cursor: pointer; font-size: 1.5rem; color: var(--akcent); padding: 0.25rem 0.5rem; }
-.menu summary::-webkit-details-marker { display: none; }
-.menu-body {
-  position: absolute; right: 0; top: 2.6rem; width: 260px; background: #fff; border-radius: var(--radius);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15); padding: 0.75rem 1rem; display: flex; flex-direction: column; gap: 0.5rem;
-}
-.menu-body p { margin: 0; }
-.menu-body button { justify-content: flex-start; text-align: left; }
 main { padding: 1rem 1rem 6rem; }
 .toast { margin: 0.75rem 1rem 0; cursor: pointer; }
 .saving-toast {
@@ -36,41 +8,8 @@ main { padding: 1rem 1rem 6rem; }
   background: var(--akcent); color: #fff; padding: 0.7rem 1.2rem; border-radius: 999px; margin: 0;
 }
 
-/* Lista */
-.search { margin-bottom: 0.6rem; }
-.filters { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.25rem; }
-.filters select { flex: 1 0 auto; width: auto; min-width: 150px; }
-.count { margin: 0.75rem 0 0.5rem; }
-.notice {
-  display: block; width: 100%; margin-top: 0.75rem; text-align: left; border-radius: var(--radius);
-  background: #fdf4e1; color: #7a5a12; font-weight: 500;
-}
 .notice.static { padding: 0.9rem 1rem; }
-.cards { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
-.card {
-  width: 100%; padding: 0; border-radius: var(--radius); background: var(--karta); color: var(--tekst);
-  text-align: left; display: flex; flex-direction: column; overflow: hidden; font-weight: 400;
-  box-shadow: 0 2px 8px rgba(42, 42, 51, 0.07);
-}
-.card-img { position: relative; aspect-ratio: 4 / 3; background: var(--gradient); display: grid; place-items: center; }
-.card-img .photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.card-placeholder { font-size: 2.2rem; }
-.card-body { padding: 0.6rem 0.75rem 0.75rem; display: flex; flex-direction: column; gap: 0.15rem; }
-.card-body strong { font-size: 0.98rem; line-height: 1.2; }
-.card-body small { color: var(--szary); font-size: 0.8rem; }
-.badge {
-  display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 999px;
-  background: #fff; color: var(--akcent);
-}
-.card-img .badge { position: absolute; left: 0.5rem; top: 0.5rem; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15); }
-.badge.status-do-przepisania { background: #fdf0d2; color: #7a5a12; }
-.badge.status-szkic { background: var(--akcent-jasny); color: var(--akcent); }
-.badge.status-gotowy { background: #e1f3e6; color: #22603a; }
-.empty { text-align: center; padding: 2rem 1rem; }
-.fab {
-  position: fixed; right: max(1rem, calc(50vw - 380px + 1rem)); bottom: 1.25rem; z-index: 20;
-  box-shadow: 0 8px 24px rgba(62, 74, 143, 0.35); padding: 0.9rem 1.4rem; font-size: 1.05rem;
-}
+.notice { display: block; width: 100%; text-align: left; border-radius: var(--radius); background: #fdf4e1; color: #7a5a12; font-weight: 500; }
 
 /* Zdjęcia */
 .photo { display: block; }
@@ -167,6 +106,5 @@ main { padding: 1rem 1rem 6rem; }
 .credits { margin-top: 2rem; }
 
 @media (min-width: 640px) {
-  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .hero { width: 100%; margin: 0.5rem 0 0; border-radius: var(--radius); }
 }

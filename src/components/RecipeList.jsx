@@ -1,12 +1,24 @@
 import { useMemo, useState } from 'react'
-import { CATEGORIES, STATUSES, displayName, ids, statusLabel } from '../lib/recipe.js'
-import Photo from './Photo.jsx'
+import { CATEGORIES, STATUSES, displayName, formatChapterLabel, sortForChapter, statusLabel } from '../lib/recipe.js'
+import { categoryColor } from '../lib/theme.js'
+import { Camera, Check, Search } from './Icon.jsx'
+
+const NONE = 'Bez kategorii'
 
 export default function RecipeList({ recipes, authors, onOpen, onAdd }) {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('')
   const [author, setAuthor] = useState('')
   const [status, setStatus] = useState('')
+  const [filtersOpen, setFiltersOpen] = useState(false)
+
+  // Zakładki: tylko kategorie, w których są przepisy.
+  const tabs = useMemo(() => {
+    const used = new Set(recipes.map((r) => r.recipeCategory))
+    const known = CATEGORIES.filter((c) => used.has(c))
+    const others = [...used].filter((c) => c && !CATEGORIES.includes(c))
+    return [...known, ...others]
+  }, [recipes])
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -15,56 +27,104 @@ export default function RecipeList({ recipes, authors, onOpen, onAdd }) {
       .filter((r) => !author || r.author === author)
       .filter((r) => !status || r.status === status)
       .filter((r) => !q || [r.name, r.recipeIngredient, r.keywords, r.author].join(' ').toLowerCase().includes(q))
-      .sort((a, b) => displayName(a).localeCompare(displayName(b), 'pl'))
   }, [recipes, query, category, author, status])
 
+  const groups = useMemo(() => {
+    if (category) return [{ name: '', items: sortForChapter(visible) }]
+    const order = [...tabs, NONE]
+    return order
+      .map((name) => ({
+        name,
+        items: sortForChapter(visible.filter((r) => (r.recipeCategory || NONE) === name)),
+      }))
+      .filter((g) => g.items.length)
+  }, [visible, category, tabs])
+
   const toTranscribe = recipes.filter((r) => r.status === 'do-przepisania').length
+  const activeFilters = (author ? 1 : 0) + (status ? 1 : 0)
+  let index = 0
 
   return (
     <div className="list-screen">
-      <input className="search" type="search" placeholder="Szukaj: nazwa, składnik, osoba…" value={query} onChange={(e) => setQuery(e.target.value)} />
-      <div className="filters">
-        <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Kategoria">
-          <option value="">Wszystkie kategorie</option>
-          {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
-        </select>
-        <select value={author} onChange={(e) => setAuthor(e.target.value)} aria-label="Od kogo">
-          <option value="">Od wszystkich</option>
-          {authors.map((a) => <option key={a}>{a}</option>)}
-        </select>
-        <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status">
-          <option value="">Każdy status</option>
-          {STATUSES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-        </select>
+      <p className="hand kicker">przepisy Skorupskich</p>
+      <h1 className="title list-title">Rodzinna książka <i>kucharska</i></h1>
+
+      <div className="search-row">
+        <label className="search">
+          <Search size={20} />
+          <input type="search" placeholder="Szukaj przepisu…" aria-label="Szukaj przepisu lub składnika" value={query} onChange={(e) => setQuery(e.target.value)} />
+        </label>
+        <button
+          type="button" className="filters-toggle" aria-expanded={filtersOpen} aria-controls="filters-panel"
+          onClick={() => setFiltersOpen((o) => !o)}
+        >
+          Filtry{activeFilters > 0 && ` (${activeFilters})`}
+        </button>
+      </div>
+      {filtersOpen && (
+        <div className="filters" id="filters-panel">
+          <select value={author} onChange={(e) => setAuthor(e.target.value)} aria-label="Od kogo">
+            <option value="">Od wszystkich</option>
+            {authors.map((a) => <option key={a}>{a}</option>)}
+          </select>
+          <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status">
+            <option value="">Każdy status</option>
+            {STATUSES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+          </select>
+        </div>
+      )}
+
+      <div className="tabs" role="tablist" aria-label="Rozdziały">
+        <button
+          type="button" role="tab" aria-selected={!category} className="tab tab-all"
+          onClick={() => setCategory('')}
+        >
+          Wszystkie
+        </button>
+        {tabs.map((c) => (
+          <button
+            key={c} type="button" role="tab" aria-selected={category === c} className="tab"
+            style={{ background: categoryColor(c) }} onClick={() => setCategory(c)}
+          >
+            {c}
+          </button>
+        ))}
       </div>
 
       {toTranscribe > 0 && !status && (
         <button className="notice" onClick={() => setStatus('do-przepisania')}>
-          📝 {toTranscribe} {toTranscribe === 1 ? 'przepis czeka' : 'przepisy czekają'} na przepisanie – pokaż
+          {toTranscribe} {toTranscribe === 1 ? 'przepis czeka' : 'przepisy czekają'} na przepisanie – pokaż
         </button>
       )}
 
-      <p className="muted small count">{visible.length} z {recipes.length} przepisów</p>
+      <p className="small count" role="status">{visible.length} z {recipes.length} przepisów</p>
 
-      <ul className="cards">
-        {visible.map((r) => {
-          const cover = r.image ? { id: r.image } : ids(r.originals)[0] ? { id: ids(r.originals)[0] } : null
-          return (
-            <li key={r.id}>
-              <button className="card" onClick={() => onOpen(r.id)}>
-                <div className="card-img">
-                  {cover ? <Photo photo={cover} /> : <span className="card-placeholder">🍲</span>}
-                  <span className={`badge status-${r.status}`}>{statusLabel(r.status)}</span>
-                </div>
-                <div className="card-body">
-                  <strong>{displayName(r)}</strong>
-                  <small>{[r.recipeCategory, r.author].filter(Boolean).join(' · ') || ' '}</small>
-                </div>
-              </button>
-            </li>
-          )
-        })}
-      </ul>
+      {groups.map((g) => (
+        <section key={g.name || 'all'} className="chapter">
+          {g.name && <h2 className="chapter-name">{g.name}</h2>}
+          <ul className="cards">
+            {g.items.map((r) => {
+              const label = formatChapterLabel(r)
+              const hasNumber = label.includes('·')
+              const tilt = index++ % 2 ? 'tilt-b' : 'tilt-a'
+              return (
+                <li key={r.id} className={tilt}>
+                  <button className="card" onClick={() => onOpen(r.id)}>
+                    <span className="tape" style={{ background: categoryColor(r.recipeCategory) }} aria-hidden="true" />
+                    {hasNumber && <span className="card-label">{label}</span>}
+                    <strong className="card-title">{displayName(r)}</strong>
+                    {r.author && <span className="hand card-who">od {r.author}</span>}
+                    <span className="card-status">
+                      {statusLabel(r.status)}
+                      {r.status === 'gotowy' && <Check size={14} strokeWidth={2.5} />}
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      ))}
 
       {recipes.length === 0 && (
         <div className="empty">
@@ -73,7 +133,7 @@ export default function RecipeList({ recipes, authors, onOpen, onAdd }) {
         </div>
       )}
 
-      <button className="fab" onClick={onAdd} aria-label="Dodaj przepis">＋ Dodaj przepis</button>
+      <button className="fab" onClick={onAdd}><Camera /> Dodaj przepis</button>
     </div>
   )
 }
