@@ -1,0 +1,79 @@
+// Tryb demo (adres z ?demo): wszystko zostaje w tej przeglądarce, bez logowania Google.
+// Służy do pokazania aplikacji rodzinie i do testów.
+
+const LS = 'kk.demo.recipes'
+const photos = new Map()
+
+const SAMPLE_OCR = `Barszcz czerwony
+Składniki:
+1 kg buraków
+2 l bulionu
+2 ząbki czosnku
+1 łyżka octu
+majeranek, sól, pieprz
+Przygotowanie:
+Buraki obrać i zetrzeć na tarce o grubych
+oczkach. Zalać bulionem, dodać czosnek.
+Gotować ok. 40 minut.
+Przecedzić, doprawić octem, majerankiem,
+solą i pieprzem.`
+
+const SEED = [
+  {
+    id: 'demo-1', name: 'Pierogi ruskie', author: 'Babcia Gienia', recipeCategory: 'Dania główne',
+    recipeYield: '6', totalTime: '2 h',
+    recipeIngredient: '500 g mąki\n1 szklanka ciepłej wody\n1 kg ziemniaków\n500 g twarogu\n2 cebule\nsól, pieprz',
+    recipeInstructions: 'Zagnieść ciasto z mąki, wody i szczypty soli.\nZiemniaki ugotować i przecisnąć z twarogiem.\nCebulę zeszklić, połowę dodać do farszu, doprawić.\nRozwałkować ciasto, wycinać krążki, nakładać farsz i lepić.\nGotować w osolonej wodzie 2–3 minuty od wypłynięcia.',
+    description: 'Lepione zawsze w sobotę, całą rodziną przy dużym stole.', keywords: 'święta',
+    image: '', originals: '', status: 'gotowy', createdBy: 'Demo', createdAt: '2026-12-01T10:00:00Z',
+    updatedBy: 'Demo', updatedAt: '2026-12-01T10:00:00Z',
+  },
+  {
+    id: 'demo-2', name: 'Sernik mamy', author: 'Mama', recipeCategory: 'Ciasta i desery',
+    recipeYield: '12', totalTime: '1,5 h', recipeIngredient: '1 kg twarogu\n5 jajek\n1 szklanka cukru\n100 g masła',
+    recipeInstructions: 'Utrzeć masło z cukrem.\nDodawać po jajku i twaróg.\nPiec 60 minut w 170°C.',
+    description: '', keywords: '', image: '', originals: '', status: 'szkic', createdBy: 'Demo',
+    createdAt: '2026-12-02T10:00:00Z', updatedBy: 'Demo', updatedAt: '2026-12-02T10:00:00Z',
+  },
+]
+
+const read = () => JSON.parse(localStorage.getItem(LS) || 'null') ?? SEED
+const write = (list) => localStorage.setItem(LS, JSON.stringify(list))
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+
+export const mode = 'demo'
+export async function signIn() {}
+export function signOut() {}
+export async function open() {
+  return { user: 'Gość (demo)', sheetUrl: '', folderUrl: '' }
+}
+export async function list() {
+  await wait(150)
+  return read()
+}
+export async function add(recipe) {
+  write([...read(), recipe])
+}
+export async function update(recipe, previousUpdatedAt) {
+  const all = read()
+  const cur = all.find((r) => r.id === recipe.id)
+  if (!cur) throw new Error('Nie znaleziono przepisu.')
+  if (cur.updatedAt !== previousUpdatedAt) throw new Error('Ktoś inny zmienił ten przepis w międzyczasie.')
+  write(all.map((r) => (r.id === recipe.id ? recipe : r)))
+}
+export async function remove(id) {
+  write(read().filter((r) => r.id !== id))
+}
+export async function uploadPhoto(blob) {
+  const id = `demo-photo-${crypto.randomUUID()}`
+  photos.set(id, blob)
+  return id
+}
+export async function photoBlob(id) {
+  if (!photos.has(id)) throw new Error('Zdjęcia z trybu demo nie przetrwały odświeżenia strony.')
+  return photos.get(id)
+}
+export async function ocr() {
+  await wait(800)
+  return SAMPLE_OCR
+}

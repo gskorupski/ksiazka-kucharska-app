@@ -1,2 +1,93 @@
-# ksiazka-kucharska-app
-Książka kucharska – aplikacja do przepisów
+# 🍲 Rodzinna książka kucharska
+
+Strona www (dostosowana do telefonu) do zbierania rodzinnych przepisów: fotografujemy kartki z zeszytów,
+**Google Cloud Vision** odczytuje tekst, poprawiamy go i zapisujemy. Docelowo przepisy drukujemy jako
+**segregator A5** i dopisujemy kolejne. Plan i decyzje: [`docs/PLAN.md`](docs/PLAN.md).
+
+- Aplikacja: https://gskorupski.github.io/ksiazka-kucharska-app/
+- Wersja demo (bez logowania, dane tylko w tej przeglądarce): https://gskorupski.github.io/ksiazka-kucharska-app/?demo
+
+## Jak to działa
+
+- Logujesz się kontem Google. Dane leżą w folderze
+  [„Rodzinne przepisy Skorupskich”](https://drive.google.com/drive/folders/1Y6uXxNSCWfxfHDgVfBthRuu_t8Ms7ZjR) na Dysku:
+  - arkusz **„Książka kucharska – baza”** (zakładka `Przepisy`, jeden przepis = jeden wiersz),
+  - podfoldery **`Oryginały`** (zdjęcia kartek) i **`Zdjęcia potraw`**.
+  Aplikacja sama tworzy je przy pierwszym logowaniu.
+- Dodawanie przepisu w 4 krokach: zdjęcie oryginału → przepisanie (odczyt tekstu i przypisanie linii do nazwy,
+  składników i kroków) → szczegóły (od kogo, kategoria, porcje, czas, historia) → zdjęcie potrawy.
+- Statusy **Do przepisania / Szkic / Gotowy do książki** pozwalają podzielić pracę: ktoś fotografuje zeszyt,
+  ktoś inny przepisuje.
+- Kilka osób może pracować jednocześnie: każda zmiana dotyczy jednego wiersza arkusza, a jeśli ktoś w międzyczasie
+  zmienił ten sam przepis, aplikacja nie nadpisze jego pracy.
+- Nie ma serwera: wszystko działa w przeglądarce, dane idą prosto na Dysk i do Cloud Vision.
+- Stronę można dodać do ekranu głównego telefonu (działa jak aplikacja).
+
+## Konfiguracja Google Cloud (jednorazowo)
+
+1. Wejdź na https://console.cloud.google.com/ i utwórz projekt, np. `ksiazka-kucharska`.
+2. **Interfejsy API i usługi → Biblioteka** – włącz: **Google Drive API**, **Google Sheets API**, **Cloud Vision API**.
+3. **Płatności** – Cloud Vision wymaga podpiętego konta rozliczeniowego (karta), nawet w darmowym limicie
+   (pierwsze 1000 zdjęć miesięcznie bez opłat; sprawdź aktualny cennik Cloud Vision).
+   - **Płatności → Budżety i alerty**: utwórz budżet np. 10 zł/mies. z alertem e-mail.
+   - **Interfejsy API i usługi → Cloud Vision API → Limity**: ustaw limit żądań na dzień, np. **100**.
+4. **Ekran zgody OAuth** (Google Auth Platform):
+   - typ użytkownika **Zewnętrzny**, nazwa aplikacji i Twój e-mail,
+   - **Dostęp do danych → Dodaj zakresy**: `.../auth/drive` oraz `.../auth/cloud-vision`,
+   - **Odbiorcy → Użytkownicy testowi**: dodaj konta Google wszystkich osób z rodziny, które będą dodawać przepisy,
+   - zostaw tryb **Testowanie**. Przy logowaniu Google pokaże ostrzeżenie o niezweryfikowanej aplikacji:
+     **Zaawansowane → Przejdź do…** – to normalne dla prywatnej aplikacji.
+5. **Klienci → Utwórz klienta** (Identyfikator klienta OAuth):
+   - typ **Aplikacja internetowa**,
+   - **Autoryzowane źródła JavaScript**: `https://gskorupski.github.io` oraz `http://localhost:5173`.
+6. Skopiuj **identyfikator klienta** (kończy się na `.apps.googleusercontent.com`). Nie jest tajny – i tak trafia
+   do kodu strony. „Client secret” nie jest potrzebny.
+
+### Plan B dla Cloud Vision (tylko jeśli odczyt zwraca błąd uprawnień)
+
+Domyślnie Vision jest wywoływane tokenem zalogowanej osoby. Jeśli Google odmówi (np. błąd o projekcie
+rozliczeniowym), utwórz **klucz API** (Dane logowania → Utwórz → Klucz API) z ograniczeniami:
+**Witryny HTTP** = `https://gskorupski.github.io/*`, **Ograniczenia API** = tylko Cloud Vision API,
+i dodaj go jako zmienną repo `VITE_VISION_API_KEY`. Klucz będzie widoczny w kodzie strony, dlatego
+limit dzienny z punktu 3 jest wtedy obowiązkowy.
+
+## Udostępnienie rodzinie
+
+1. Na Dysku udostępnij folder „Rodzinne przepisy Skorupskich” każdej osobie z prawem **Edytujący**.
+2. Dodaj ich konta jako **użytkowników testowych** (punkt 4 powyżej).
+3. Wyślij link do aplikacji. Na telefonie: menu przeglądarki → **Dodaj do ekranu głównego**.
+
+## Konfiguracja GitHuba (jednorazowo)
+
+1. **Settings → General → Danger Zone → Change visibility → Public** (GitHub Pages za darmo wymaga publicznego repo).
+   Przepisy i zdjęcia nie są w repo – leżą na Dysku, więc publiczny jest tylko kod.
+2. **Settings → Pages → Source: GitHub Actions**.
+3. **Settings → Secrets and variables → Actions → Variables → New repository variable**:
+   - `VITE_GOOGLE_CLIENT_ID` = identyfikator klienta z punktu 6,
+   - opcjonalnie `VITE_DRIVE_FOLDER_ID` (inny folder) i `VITE_VISION_API_KEY` (plan B).
+
+Każdy merge do `main` publikuje aplikację na GitHub Pages (`.github/workflows/deploy.yml`).
+Pull requesty są sprawdzane buildem (`ci.yml`).
+
+## Praca lokalna (opcjonalnie)
+
+```bash
+cp .env.example .env.local   # wpisz VITE_GOOGLE_CLIENT_ID
+npm install
+npm run dev                  # http://localhost:5173/ksiazka-kucharska-app/  (demo: dopisz ?demo)
+```
+
+## Struktura
+
+```
+src/
+  backend/      auth.js (logowanie Google), google.js (arkusz, Dysk, Vision), demo.js (tryb demo)
+  components/   lista, widok przepisu, kreator dodawania, przypisywanie linii z OCR, zdjęcia
+  lib/          model przepisu (pola wg schema.org/Recipe), podział tekstu z OCR, zmniejszanie zdjęć
+docs/PLAN.md    plan, decyzje, etapy
+```
+
+## Technologia
+
+React + Vite, vite-plugin-pwa, Google Identity Services, Google Sheets API v4, Google Drive API v3,
+Google Cloud Vision (`DOCUMENT_TEXT_DETECTION`). Hosting: GitHub Pages + GitHub Actions.

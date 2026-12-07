@@ -1,0 +1,185 @@
+import { useEffect, useMemo, useState } from 'react'
+import { backend, canUseGoogle, isDemo } from './backend/index.js'
+import { DEFAULT_AUTHORS } from './lib/recipe.js'
+import RecipeList from './components/RecipeList.jsx'
+import RecipeView from './components/RecipeView.jsx'
+import RecipeWizard from './components/RecipeWizard.jsx'
+
+// Proste trasy w adresie (#/…), żeby działał przycisk „wstecz” na telefonie.
+function useRoute() {
+  const [hash, setHash] = useState(location.hash)
+  useEffect(() => {
+    const onChange = () => {
+      setHash(location.hash)
+      window.scrollTo(0, 0)
+    }
+    window.addEventListener('hashchange', onChange)
+    return () => window.removeEventListener('hashchange', onChange)
+  }, [])
+  const [, page, id] = hash.split('/')
+  return { page: page || '', id }
+}
+const go = (path) => (location.hash = path)
+
+export default function App() {
+  const route = useRoute()
+  const [session, setSession] = useState(null) // { user, sheetUrl, folderUrl }
+  const [connecting, setConnecting] = useState(false)
+  const [recipes, setRecipes] = useState([])
+  const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [savingMsg, setSavingMsg] = useState('')
+
+  const authors = useMemo(
+    () => [...new Set([...DEFAULT_AUTHORS, ...recipes.map((r) => r.author).filter(Boolean)])],
+    [recipes],
+  )
+
+  async function connect() {
+    setError('')
+    setConnecting(true)
+    try {
+      await backend.signIn()
+      const s = await backend.open()
+      setRecipes(await backend.list())
+      setSession(s)
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setConnecting(false)
+    }
+  }
+
+  useEffect(() => {
+    if (isDemo) connect()
+  }, [])
+
+  async function refresh() {
+    setError('')
+    try {
+      setRecipes(await backend.list())
+    } catch (e) {
+      setError(e.message)
+    }
+  }
+
+  function logout() {
+    backend.signOut()
+    setSession(null)
+    setRecipes([])
+    go('#/')
+  }
+
+  async function save(recipe, { originals, dish }) {
+    setSaving(true)
+    setError('')
+    try {
+      const id = recipe.id || crypto.randomUUID()
+      const base = (recipe.name || 'przepis').slice(0, 40)
+      const uploadAll = async (photos, kind) => {
+        const out = []
+        for (const [i, p] of photos.entries()) {
+          if (p.id) out.push(p.id)
+          else {
+            setSavingMsg(`Wysyłam zdjęcie ${i + 1} z ${photos.length}…`)
+            out.push(await backend.uploadPhoto(p.blob, kind, `${base} – ${kind === 'dish' ? 'potrawa' : 'oryginał'} ${i + 1}`))
+          }
+        }
+        return out
+      }
+      const originalIds = await uploadAll(originals, 'original')
+      const [dishId = ''] = dish ? await uploadAll([dish], 'dish') : []
+      setSavingMsg('Zapisuję przepis…')
+      const now = new Date().toISOString()
+      const record = {
+        ...recipe,
+        id,
+        originals: originalIds.join(','),
+        image: dishId,
+        updatedBy: session.user,
+        updatedAt: now,
+        createdBy: recipe.createdBy || session.user,
+        createdAt: recipe.createdAt || now,
+      }
+      if (recipe.id) await backend.update(record, recipe.updatedAt)
+      else await backend.add(record)
+      setRecipes(await backend.list())
+      go(`#/przepis/${id}`)
+    } catch (e) {
+      setError(`Nie udało się zapisać: ${e.message}`)
+    } finally {
+      setSaving(false)
+      setSavingMsg('')
+    }
+  }
+
+  async function remove(recipe) {
+    if (!confirm(`Usunąć przepis „${recipe.name || 'bez nazwy'}”? Zdjęcia zostaną na Dysku.`)) return
+    setError('')
+    try {
+      await backend.remove(recipe.id)
+      setRecipes(await backend.list())
+      go('#/')
+    } catch (e) {
+      setError(e.message)
+    }
+  }
+
+  if (!session) {
+    return (
+      <div className="login">
+        <div className="login-card">
+          <div className="logo">🍲</div>
+          <h1>Rodzinna<br /><span>książka kucharska</span></h1>
+          <p>Zbieramy rodzinne przepisy w jednym miejscu, żeby wydrukować je jako segregator i dopisywać kolejne.</p>
+          {error && <p className="error">{error}</p>}
+          {isDemo ? (
+            <p className="muted">Uruchamiam wersję demo…</p>
+          ) : canUseGoogle ? (
+            <button className="wide" onClick={connect} disabled={connecting}>
+              {connecting ? 'Łączę z Dyskiem Google…' : 'Zaloguj przez Google'}
+            </button>
+          ) : (
+            <p className="error">Brak konfiguracji Google (VITE_GOOGLE_CLIENT_ID) – zobacz README.</p>
+          )}
+          {!isDemo && <a className="muted small" href="?demo">Zobacz wersję demo (bez logowania)</a>}
+        </div>
+      </div>
+    )
+  }
+
+  const current = recipes.find((r) => r.id === route.id)
+  let screen
+  if (route.page === 'nowy') {
+    screen = <RecipeWizard key="new" authors={authors} saving={saving} onSave={save} onCancel={() => history.back()} />
+  } else if (route.page === 'edytuj' && current) {
+    screen = <RecipeWizard key={current.id + current.updatedAt} recipe={current} authors={authors} saving={saving} onSave={save} onCancel={() => history.back()} />
+  } else if (route.page === 'przepis' && current) {
+    screen = <RecipeView recipe={current} onBack={() => go('#/')} onEdit={() => go(`#/edytuj/${current.id}`)} onDelete={() => remove(current)} />
+  } else {
+    screen = <RecipeList recipes={recipes} authors={authors} onOpen={(id) => go(`#/przepis/${id}`)} onAdd={() => go('#/nowy')} />
+  }
+
+  return (
+    <div className="app">
+      <header className="topbar">
+        <button className="brand" onClick={() => go('#/')}>🍲 <span>Książka kucharska</span></button>
+        <details className="menu">
+          <summary aria-label="Menu">☰</summary>
+          <div className="menu-body">
+            <p className="muted small">Zalogowano: {session.user}{isDemo && ' · tryb demo'}</p>
+            {session.sheetUrl && <a href={session.sheetUrl} target="_blank" rel="noreferrer">Arkusz z przepisami</a>}
+            {session.folderUrl && <a href={session.folderUrl} target="_blank" rel="noreferrer">Folder na Dysku</a>}
+            <button className="ghost" onClick={refresh}>Odśwież</button>
+            {!isDemo && <button className="ghost" onClick={logout}>Wyloguj</button>}
+          </div>
+        </details>
+      </header>
+      {error && (
+        <p className="error toast" onClick={() => setError('')}>{error} <small>(dotknij, aby zamknąć)</small></p>
+      )}
+      {saving && savingMsg && <p className="saving-toast">{savingMsg}</p>}
+      <main>{screen}</main>
+    </div>
+  )
+}
