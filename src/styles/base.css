@@ -1,0 +1,70 @@
+/* Reset, typografia, przyciski, pola, focus. */
+:root {
+  font-family: var(--font-tekst);
+  font-size: 17px;
+  color: var(--tekst);
+  background: var(--papier);
+  -webkit-text-size-adjust: 100%;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3 { font-family: var(--font-tytul); font-weight: 600; color: var(--granat); line-height: 1.15; }
+a { color: var(--granat); }
+.muted { color: var(--szary); }
+.small { font-size: 0.85rem; }
+
+/* Klasy typograficzne i papier */
+.title { font-family: var(--font-tytul); color: var(--granat); }
+.hand { font-family: var(--font-dopisek); font-weight: 500; color: var(--dopisek); line-height: 1; }
+.paper {
+  background-color: var(--papier);
+  background-image:
+    linear-gradient(var(--papier-margines-kolor), var(--papier-margines-kolor)),
+    repeating-linear-gradient(180deg, transparent 0 calc(var(--papier-skok) - 1px), var(--papier-linia) calc(var(--papier-skok) - 1px) var(--papier-skok));
+  background-size: 1.5px 100%, auto;
+  background-position: var(--papier-margines-x) 0, 0 0;
+  background-repeat: no-repeat, repeat;
+}
+.paper-plain { background: var(--papier); }
+.chip-tab {
+  display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 0.9rem;
+  border-radius: 10px 10px 0 0; font-size: 0.85rem; font-weight: 600; white-space: nowrap;
+  color: var(--granat); background: var(--piasek);
+}
+.pad-top { padding-top: var(--safe-top); }
+.pad-bottom { padding-bottom: var(--safe-bottom); }
+
+/* Przyciski: duże, wygodne pod palec */
+button {
+  font: inherit; cursor: pointer; border: 0; border-radius: 999px;
+  padding: 0.75rem 1.25rem; min-height: 48px;
+  background: var(--granat); color: #fff; font-weight: 600;
+}
+button:disabled { opacity: 0.55; cursor: default; }
+button.secondary { background: var(--akcent-jasny); color: var(--granat); }
+button.ghost { background: none; color: var(--granat); padding: 0.5rem 0.25rem; min-height: var(--tap); font-weight: 500; }
+button.ghost.light { color: #fff; }
+button.danger { background: none; color: var(--blad); border: 1.5px solid var(--blad); }
+button.wide { width: 100%; }
+
+input, select, textarea {
+  width: 100%; font: inherit; color: inherit; padding: 0.7rem 0.85rem; min-height: 48px;
+  border: 1.5px solid var(--linia); border-radius: 12px; background: #fff;
+}
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--lawenda); box-shadow: 0 0 0 3px var(--akcent-jasny); }
+textarea { resize: vertical; line-height: 1.45; }
+label { display: flex; flex-direction: column; gap: 0.35rem; font-weight: 600; margin: 1rem 0; }
+fieldset { border: 0; padding: 0; margin: 1rem 0; }
+legend { font-weight: 600; margin-bottom: 0.4rem; padding: 0; }
+
+:focus-visible { outline: 3px solid var(--lawenda); outline-offset: 2px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
