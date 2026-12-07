@@ -1,6 +1,6 @@
 # Etap 2 – wygląd „Zeszyt babci” (projekt)
 
-> Status: **do akceptacji**. Po akceptacji powstanie szczegółowy plan zadań (`docs/superpowers/plans/`).
+> Status: **zaakceptowany 7 grudnia 2026** (razem z odhaczaniem składników, stałym numerem w rozdziale i drukiem w stylu zeszytu). Plan: `docs/superpowers/plans/2026-12-07-etap-2-wyglad.md`.
 
 ## Cel
 
