@@ -12,6 +12,10 @@
 | Kolory | **Wygląd C „Zeszyt babci”**: lawenda `#7A72DC`, błękit `#93B6EC`, piasek `#D9CBB0`, szafran `#F3C677`, granat `#3E4A8F` (tekst i przyciski), brąz dopisków `#8A6A2C`, papier `#FCFAF4`. Tytuły Libre Bodoni, tekst Public Sans, dopiski Caveat (nigdy w składnikach i krokach). |
 | Odczyt ze zdjęcia | **Google Cloud Vision** (`DOCUMENT_TEXT_DETECTION`, język polski) wywoływane tokenem zalogowanej osoby; plan B: klucz API ograniczony do domeny i do Vision |
 | Bezpieczniki kosztów | Limit 100 odczytów dziennie, alert budżetu ok. 10 zł/mies. |
+| Druk w domu (etap 3) | **A4 poziomo, 2 kartki A5 na arkuszu**, druk dwustronny po krótszej krawędzi (przody `[A \| B]`, tyły `[tył B \| tył A]`); bez serwera i bez Paged.js – CSS `@media print` |
+| Tył kartki | Polaroid ze zdjęciem potrawy albo pieczątka rozdziału (gdy brak zdjęcia) + historia + miejsce na notatki; zdjęcie oryginalnej kartki nie trafia do druku |
+| Tło w druku | Białe (oszczędność tuszu), kolory zakładek i nagłówków jak w etapie 2 |
+| `printedAt` | Nowa kolumna na końcu arkusza; „Tylko nowe” = brak `printedAt` lub `updatedAt > printedAt`; „Oznacz jako wydrukowane” zapisuje jedną operacją |
 | Kolejność | 1. Zbieranie (z OCR) → 2. Wygląd → 3. Segregator (druk) → 4. Wygoda |
 | Wdrażanie zmian | Pull request do `main`, zatwierdzany przez właściciela |
 
@@ -130,7 +134,7 @@ Zapis pojedynczych wierszy (a nie całego arkusza), żeby kilka osób mogło pra
 1. **Zbieranie** – lista z filtrami, kreator dodawania (zdjęcie oryginału → odczyt Cloud Vision i przypisanie linii
    → szczegóły → zdjęcie potrawy), zdjęcia na Dysku, statusy, praca kilku osób naraz, PWA, tryb demo.
 2. **Wygląd** – kolory, czcionki, kartka przepisu i ekrany (ew. z projektem koleżanki).
-3. **Segregator** – Paged.js: kartki A5 przód/tył, przekładki, spis treści, druk / PDF, „drukuj tylko nowe”.
+3. **Segregator** – *gotowy, czeka na scalenie*: kartki A5 przód/tył (2 na arkuszu A4), okładka, spis treści, przekładki, puste kartki, druk / PDF, „Tylko nowe” (`printedAt`). Instrukcja: README, zrzuty: `docs/zrzuty/etap-3/`.
 4. **Wygoda** – tryb gotowania, ewentualnie AI do porządkowania przepisów.
 
 Każdy etap: plan → akceptacja → realizacja → przegląd.

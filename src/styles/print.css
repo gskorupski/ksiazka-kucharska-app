@@ -1,0 +1,166 @@
+/* Kartki A5 do segregatora (druk domowy). Wszystko pod .card-a5 – nic nie przecieka na ekran.
+   Wymiary: 148 × 210 mm; margines 18 mm od strony dziurek, 10 mm pozostałe; zakładka 5 mm. */
+.card-a5 {
+  --m: 10mm;
+  --m-holes: 18mm;
+  --linia-notatek: #b9b4a8;
+  position: relative; box-sizing: border-box; width: 148mm; height: 210mm; overflow: hidden;
+  --card-bg: var(--papier);
+  background: var(--card-bg); color: var(--tekst);
+  font-family: var(--font-tekst); font-size: calc(10.5pt * var(--print-scale, 1)); line-height: 1.4;
+  overflow-wrap: anywhere;
+  print-color-adjust: exact; -webkit-print-color-adjust: exact;
+}
+.card-a5 *, .card-a5 *::before, .card-a5 *::after { box-sizing: border-box; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+
+/* Zakładka rozdziału: ok. 1/3 wysokości, przy zewnętrznej krawędzi, zaokrąglona od wewnątrz. */
+.card-a5 .card-tab {
+  position: absolute; top: 0; width: 5mm; height: 70mm;
+  background: linear-gradient(180deg, var(--lawenda), var(--blekit), var(--piasek), var(--szafran));
+}
+.card-a5.front .card-tab { right: 0; border-bottom-left-radius: 2.5mm; }
+.card-a5.back .card-tab { left: 0; border-bottom-right-radius: 2.5mm; }
+
+/* Treść: stała wysokość = kartka − marginesy; nadmiar ucięty (mierzy go scrollHeight > clientHeight). */
+.card-a5 .card-content {
+  position: absolute; top: var(--m); bottom: var(--m); overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.card-a5.front .card-content { left: var(--m-holes); right: var(--m); }
+.card-a5.back .card-content { left: var(--m); right: var(--m-holes); }
+.card-a5 .card-content > * { flex: none; }
+
+.card-a5 .card-head { margin-bottom: calc(3mm * var(--print-scale, 1)); }
+.card-a5 .card-eyebrow {
+  display: inline-block; margin: 0; padding: 0 0 1.2mm; font-size: calc(8pt * var(--print-scale, 1)); font-weight: 600;
+  letter-spacing: 0.18em; text-transform: uppercase; color: var(--granat);
+  background: linear-gradient(90deg, var(--lawenda), var(--blekit), var(--piasek), var(--szafran)) left bottom / 100% 0.9mm no-repeat;
+}
+.card-a5 .card-title {
+  margin: 2.5mm 0 0; font-size: calc(22pt * var(--print-scale, 1)); font-weight: 600; line-height: 1.1; color: var(--granat);
+}
+.card-a5 .card-title i { display: block; font-size: calc(17pt * var(--print-scale, 1)); font-weight: 400; }
+.card-a5 .card-sign {
+  margin: 1.5mm 0 0; font-family: var(--font-dopisek); font-size: calc(15pt * var(--print-scale, 1)); line-height: 1.1; color: var(--dopisek);
+}
+.card-a5 .card-meta {
+  display: flex; flex-wrap: wrap; gap: 1mm 4mm; list-style: none; margin: 2mm 0 0; padding: 0;
+  font-size: calc(9.5pt * var(--print-scale, 1)); color: var(--szary);
+}
+.card-a5 .card-meta li { display: inline-flex; align-items: center; gap: 1.2mm; }
+
+.card-a5 .card-h {
+  margin: calc(4mm * var(--print-scale, 1)) 0 1.5mm; font-family: var(--font-tytul); font-style: italic; font-weight: 400;
+  font-size: calc(14pt * var(--print-scale, 1)); line-height: 1.2; color: var(--granat);
+}
+.card-a5 .card-ingredients, .card-a5 .card-steps { margin: 0; font-size: calc(10.5pt * var(--print-scale, 1)); line-height: 1.4; }
+.card-a5 .card-ingredients { padding-left: 4.5mm; }
+.card-a5 .card-steps { padding-left: 6.5mm; }
+.card-a5 .card-steps li { margin-bottom: calc(1.5mm * var(--print-scale, 1)); padding-left: 0.5mm; }
+.card-a5 .card-steps li::marker { color: var(--granat); font-weight: 600; }
+
+/* Tył */
+.card-a5.back .card-content { align-items: stretch; }
+.card-a5 .card-polaroid {
+  position: relative; width: 104mm; margin: 2mm auto 5mm; padding: 4mm 4mm 12mm; background: #fff;
+  box-shadow: 0.6mm 1.2mm 3mm rgba(0, 0, 0, 0.18); transform: rotate(-1.2deg);
+}
+.card-a5 .card-polaroid-img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--linia); }
+.card-a5 .card-polaroid figcaption {
+  position: absolute; left: 0; right: 0; bottom: 2.5mm; text-align: center; font-family: var(--font-dopisek);
+  font-size: 15pt; line-height: 1.1; color: var(--dopisek);
+}
+.card-a5 .card-back-name { text-align: center; }
+.card-a5 .card-back-name .card-title { font-size: 20pt; }
+.card-a5 .card-back-name .card-title i { font-size: 16pt; }
+.card-a5 .card-back-name.with-photo .card-title { font-size: 15pt; }
+.card-a5 .card-back-name.with-photo .card-title i { display: inline; font-size: 15pt; }
+.card-a5 .card-back-name .card-sign { margin-top: 1mm; }
+.card-a5 .card-steps-back .card-h { margin-top: 0; }
+
+.card-a5 .card-history { text-align: center; }
+.card-a5.back .card-steps-back + .card-history { text-align: left; }
+.card-a5 .card-story.clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden; }
+.card-a5 .card-story { margin: 0; font-style: italic; font-size: 10pt; line-height: 1.5; color: var(--tekst); }
+
+/* Pieczątka: pierścień w gradiencie palety (conic), w środku nazwa rozdziału i numer. */
+.card-a5 .seal {
+  width: 42mm; height: 42mm; margin: 3mm auto 6mm; padding: 2.2mm; border-radius: 50%;
+  background: conic-gradient(from 200deg, var(--lawenda), var(--blekit), var(--piasek), var(--szafran), var(--lawenda));
+}
+.card-a5 .seal-inner {
+  width: 100%; height: 100%; border-radius: 50%; background: var(--card-bg);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 4mm;
+}
+.card-a5 .seal-name {
+  font-size: 7.5pt; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--granat);
+  line-height: 1.25; max-width: 30mm;
+}
+.card-a5 .seal-number { font-size: 34pt; font-weight: 600; line-height: 1; color: var(--granat); }
+.card-a5 .seal-name-only .seal-name { font-size: 9pt; }
+
+/* Notatki: wypełniają resztę kartki; zwijają się, gdy brakuje miejsca. */
+.card-a5 .notes-block { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; margin-top: 3mm; container-type: size; }
+/* Za mało miejsca na notatki (długi przepis) – ukryj w całości zamiast ucinać nagłówek. */
+@container (max-height: 40mm) { .card-a5 .notes-block > * { display: none !important; } }
+.card-a5 .notes-block .card-h { margin-top: 2mm; flex: none; }
+.card-a5 .notes-field { flex: none; display: flex; align-items: flex-end; gap: 2mm; height: 9mm; font-size: 9.5pt; color: var(--szary); }
+.card-a5 .notes-field i { flex: 1; height: 0; border-bottom: 0.3mm dashed var(--linia-notatek); margin-bottom: 1.6mm; }
+
+/* --- Okładka, spis treści, przekładki, pusta kartka --- */
+.card-a5 .write-lines { display: flex; flex-direction: column; }
+.card-a5 .write-lines i { flex: none; display: block; height: 9mm; border-bottom: 0.3mm dashed var(--linia-notatek); }
+.card-a5 .write-lines.fill { flex: 1 1 0; min-height: 0; overflow: hidden; }
+.card-a5 .blank-label { align-self: flex-start; }
+.card-a5 .blank-name { margin-top: 3mm; height: 11mm; font-size: 10.5pt; }
+.card-a5 .card-section .write-lines { margin-top: 1mm; }
+.card-a5 .card-h { flex: none; }
+
+/* Okładka */
+.card-a5.cover-card .card-content { left: var(--m-holes); right: var(--m); }
+.card-a5.cover-card.back .card-content { left: var(--m); right: var(--m-holes); }
+.card-a5 .cover-front { justify-content: center; align-items: center; text-align: center; }
+.card-a5 .cover-kicker { margin: 0 0 6mm; font-family: var(--font-dopisek); font-size: 24pt; line-height: 1; color: var(--dopisek); }
+.card-a5 .cover-title { margin: 0; font-size: 34pt; font-weight: 600; line-height: 1.1; color: var(--granat); }
+.card-a5 .cover-title i { display: block; font-weight: 400; font-size: 30pt; }
+.card-a5 .cover-band { width: 100%; height: 14mm; margin: 12mm 0 8mm; border-radius: 1.5mm; background: linear-gradient(90deg, var(--lawenda), var(--blekit), var(--piasek), var(--szafran)); }
+.card-a5 .cover-year { margin: 0; font-family: var(--font-tytul); font-size: 16pt; letter-spacing: 0.2em; color: var(--granat); }
+.card-a5 .cover-back { justify-content: center; align-items: center; }
+.card-a5 .cover-dedication { margin: 0; max-width: 100mm; max-height: 170mm; overflow: hidden; text-align: center; font-style: italic; font-size: 13pt; line-height: 1.6; white-space: pre-line; color: var(--tekst); }
+.card-a5 .cover-dla { align-self: flex-start; margin: 0 0 4mm; font-size: 26pt; font-style: italic; font-weight: 400; color: var(--granat); }
+.card-a5 .cover-back:has(.cover-dla) { justify-content: flex-start; align-items: stretch; padding-top: 20mm; }
+
+/* Spis treści */
+.card-a5 .toc-title { margin: 0 0 3mm; font-size: 24pt; font-weight: 600; line-height: 1.1; color: var(--granat); }
+.card-a5 .toc-lines { list-style: none; margin: 0; padding: 0; }
+.card-a5 .toc-lines li { height: 7.4mm; line-height: 7.4mm; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 10.5pt; }
+.card-a5 .toc-chapter { font-style: italic; font-size: 14pt !important; color: var(--granat); border-bottom: 0.3mm solid var(--linia); }
+.card-a5 .toc-entry { padding-left: 3mm; }
+.card-a5 .ruled-fill { flex: 1; background: repeating-linear-gradient(to bottom, transparent 0 7.1mm, var(--linia) 7.1mm 7.4mm); }
+
+/* Przekładka */
+.card-a5 .divider-content { justify-content: center; align-items: center; text-align: center; }
+.card-a5 .divider-title { margin: 6mm 0 0; font-size: 40pt; font-weight: 600; line-height: 1.1; color: var(--granat); }
+.card-a5 .divider-content .seal { margin: 0 auto; }
+
+/* --- Druk: tylko obszar arkuszy, na białym tle ---
+   Wszystko dotyczy wyłącznie ekranu Segregatora (body:has(.binder-screen)) i nazwanej strony „binder”;
+   inne ekrany drukują się normalnie (domyślna strona, z paskiem i marginesami przeglądarki). */
+@page binder { size: A4 landscape; margin: 0; }
+@media print {
+  body:has(.binder-screen), html:has(.binder-screen) { background: #fff !important; margin: 0; padding: 0; }
+  .card-a5 { --card-bg: #fff; }
+  body:has(.binder-screen) :is(.topbar, .toast, .saving-toast, .app > .error) { display: none !important; }
+  body:has(.binder-screen) .app { max-width: none; margin: 0; min-height: 0; background: none; }
+  body:has(.binder-screen) main { padding: 0; }
+  .binder-screen { padding: 0; }
+  .binder-screen > *:not(.binder-preview) { display: none !important; }
+  .binder-preview .print-area { display: block; page: binder; }
+  .sheet-group { display: block; }
+  /* Każda strona zaczyna się od nowej kartki papieru; pierwsza strona obszaru – bez pustej kartki przed nią. */
+  .page-wrap { break-before: page; page-break-before: always; }
+  .print-area > .sheet-group:first-child > .page-wrap.front { break-before: auto; page-break-before: auto; }
+  .sheet-caption { display: none; }
+  .sheet-a4 { zoom: 1; box-shadow: none; break-inside: avoid; }
+  body.print-fronts .page-wrap.back, body.print-backs .page-wrap.front { display: none !important; }
+}

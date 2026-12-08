@@ -5,6 +5,7 @@
 
 import { api, signIn, signOut } from './auth.js'
 import { COLUMNS } from '../lib/recipe.js'
+import { buildPrintedAtData } from './printedAtUpdates.js'
 
 const FOLDER_ID = import.meta.env.VITE_DRIVE_FOLDER_ID || '1Y6uXxNSCWfxfHDgVfBthRuu_t8Ms7ZjR'
 const VISION_API_KEY = import.meta.env.VITE_VISION_API_KEY // plan B, zwykle puste
@@ -15,7 +16,7 @@ const FOLDER_DISHES = 'Zdjęcia potraw'
 
 const DRIVE = 'https://www.googleapis.com/drive/v3'
 const SHEETS = 'https://sheets.googleapis.com/v4/spreadsheets'
-const LAST_COL = String.fromCharCode(64 + COLUMNS.length) // 18 kolumn → R
+const LAST_COL = String.fromCharCode(64 + COLUMNS.length) // 19 kolumn → S
 const COL = Object.fromEntries(COLUMNS.map((c, i) => [c, i]))
 
 let spreadsheetId = null
@@ -134,6 +135,18 @@ export async function update(recipe, previousUpdatedAt) {
   await api(`${SHEETS}/${spreadsheetId}/values/${range(`A${row}:${LAST_COL}${row}`)}?valueInputOption=RAW`, {
     method: 'PUT',
     body: { values: [recipeToRow(recipe)] },
+  })
+}
+
+// Oznacza przepisy jako wydrukowane: jedno odczytanie kolumny A i jeden zapis samych komórek printedAt.
+export async function markPrinted(ids, printedAt) {
+  const data = await api(`${SHEETS}/${spreadsheetId}/values/${range('A:A')}`)
+  const colLetter = String.fromCharCode(65 + COL.printedAt)
+  const updates = buildPrintedAtData(data.values || [], ids, colLetter, printedAt, SHEET)
+  if (!updates.length) return
+  await api(`${SHEETS}/${spreadsheetId}/values:batchUpdate`, {
+    method: 'POST',
+    body: { valueInputOption: 'RAW', data: updates },
   })
 }
 

@@ -25,12 +25,18 @@ export function usePhotoUrl(photo) {
   return url
 }
 
-export default function Photo({ photo, alt = '', className = '', onClick }) {
+// eager: zdjęcie ładowane od razu (obszar druku); onFail: wywołane, gdy zdjęcia nie udało się wczytać.
+export default function Photo({ photo, alt = '', className = '', onClick, eager = false, onFail }) {
   const url = usePhotoUrl(photo)
+  const [broken, setBroken] = useState(false)
+  const failed = url === 'error' || broken
+  useEffect(() => {
+    if (failed) onFail?.()
+  }, [failed])
   if (!photo) return null
   if (!url) return <div className={`photo photo-loading ${className}`} aria-label="Ładowanie zdjęcia" />
-  if (url === 'error') return <div className={`photo photo-error ${className}`}>Brak zdjęcia</div>
-  return <img src={url} alt={alt} className={`photo ${className}`} onClick={onClick} loading="lazy" />
+  if (failed) return <div className={`photo photo-error ${className}`}>Brak zdjęcia</div>
+  return <img src={url} alt={alt} className={`photo ${className}`} onClick={onClick} loading={eager ? 'eager' : 'lazy'} onError={() => setBroken(true)} />
 }
 
 export function Lightbox({ photo, onClose }) {

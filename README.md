@@ -23,6 +23,29 @@ Strona www (dostosowana do telefonu) do zbierania rodzinnych przepisów: fotogra
 - Nie ma serwera: wszystko działa w przeglądarce, dane idą prosto na Dysk i do Cloud Vision.
 - Stronę można dodać do ekranu głównego telefonu (działa jak aplikacja).
 
+## Drukowanie segregatora w domu
+
+Ekran **Segregator** (menu → Segregator) przygotowuje kartki A5 (148 × 210 mm), po dwie na arkuszu A4 poziomo.
+
+1. Wybierz, co drukować: **Wszystko**, **Tylko nowe** albo **Wybrane**; dodaj okładkę, spis treści, przekładki
+   i puste kartki na nowe przepisy.
+2. Kliknij **Drukuj / zapisz PDF**. W oknie druku wybierz papier **A4 poziomo**, brak marginesów (lub „domyślne”),
+   kolory i tła włączone oraz **druk dwustronny, obracanie po krótszej krawędzi**. Zalecana przeglądarka: **Chrome**,
+   skala **100%** (bez „dopasuj do strony”), żeby kartki miały dokładnie 148 × 210 mm.
+3. **Najpierw wydrukuj 1 arkusz na próbę** (zakres stron 1–2) i sprawdź, czy tył pasuje do przodu.
+4. Przetnij arkusze wzdłuż przerywanej linii. Dziurkacz przykładaj po stronie **szerszego marginesu**
+   (18 mm: lewa strona przodu, prawa strona tyłu).
+   Kolorowa zakładka przy krawędzi kartki może być częściowo obcięta przez drukarkę (margines, którego drukarka
+   nie zadrukowuje) – to normalne.
+
+Drukarka bez druku dwustronnego: **Drukuj przody** → odwróć stos (obracając po krótszej krawędzi) → **Drukuj tyły**.
+
+Na iPhonie (Safari) okno druku bywa kapryśne – czasem trzeba dotknąć przycisku drugi raz; wygodniej wydrukować
+z komputera lub zapisać PDF.
+
+Po wydruku kliknij **Oznacz jako wydrukowane**. Gdy później dodasz przepisy, wybierz **Tylko nowe** – wydrukujesz
+tylko nowe i zmienione kartki (spis treści jest zawsze z całego segregatora, więc wydrukuj go ponownie).
+
 ## Konfiguracja Google Cloud (jednorazowo)
 
 1. Wejdź na https://console.cloud.google.com/ i utwórz projekt, np. `ksiazka-kucharska`.
@@ -83,6 +106,7 @@ npm run dev                  # http://localhost:5173/ksiazka-kucharska-app/  (de
 npm test                                   # testy jednostkowe (Vitest)
 npm run build && npx vite preview --port 4173 &
 node scripts/e2e-demo.cjs /tmp/e2e         # test e2e w trybie demo (Playwright, iPhone 13); wypisuje OK
+node scripts/e2e-druk.cjs /tmp/e2e3        # test e2e druku (Segregator, PDF A4); wypisuje OK
 ```
 
 Test e2e zapisuje zrzuty ekranu `e2e-*.png` do podanego katalogu. Wymaga zainstalowanego Playwrighta
