@@ -19,6 +19,7 @@ export const COLUMNS = [
   'updatedBy',
   'updatedAt',
   'position', // numer przepisu w rozdziale (kategorii)
+  'printedAt', // kiedy ostatnio wydrukowano (ISO)
 ]
 
 export const CATEGORIES = [
