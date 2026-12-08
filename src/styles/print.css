@@ -1,0 +1,114 @@
+/* Kartki A5 do segregatora (druk domowy). Wszystko pod .card-a5 – nic nie przecieka na ekran.
+   Wymiary: 148 × 210 mm; margines 18 mm od strony dziurek, 10 mm pozostałe; zakładka 5 mm. */
+.card-a5 {
+  --m: 10mm;
+  --m-holes: 18mm;
+  --linia-notatek: #b9b4a8;
+  position: relative; box-sizing: border-box; width: 148mm; height: 210mm; overflow: hidden;
+  background: var(--papier); color: var(--tekst);
+  font-family: var(--font-tekst); font-size: calc(10.5pt * var(--print-scale, 1)); line-height: 1.4;
+  overflow-wrap: anywhere;
+  print-color-adjust: exact; -webkit-print-color-adjust: exact;
+}
+.card-a5 *, .card-a5 *::before, .card-a5 *::after { box-sizing: border-box; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+
+/* Zakładka rozdziału: ok. 1/3 wysokości, przy zewnętrznej krawędzi, zaokrąglona od wewnątrz. */
+.card-a5 .card-tab {
+  position: absolute; top: 0; width: 5mm; height: 70mm;
+  background: linear-gradient(180deg, var(--lawenda), var(--blekit), var(--piasek), var(--szafran));
+}
+.card-a5.front .card-tab { right: 0; border-bottom-left-radius: 2.5mm; }
+.card-a5.back .card-tab { left: 0; border-bottom-right-radius: 2.5mm; }
+
+/* Treść: stała wysokość = kartka − marginesy; nadmiar ucięty (mierzy go scrollHeight > clientHeight). */
+.card-a5 .card-content {
+  position: absolute; top: var(--m); bottom: var(--m); overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.card-a5.front .card-content { left: var(--m-holes); right: var(--m); }
+.card-a5.back .card-content { left: var(--m); right: var(--m-holes); }
+.card-a5 .card-content > * { flex: none; }
+
+.card-a5 .card-head { margin-bottom: calc(3mm * var(--print-scale, 1)); }
+.card-a5 .card-eyebrow {
+  display: inline-block; margin: 0; padding: 0 0 1.2mm; font-size: calc(8pt * var(--print-scale, 1)); font-weight: 600;
+  letter-spacing: 0.18em; text-transform: uppercase; color: var(--granat);
+  background: linear-gradient(90deg, var(--lawenda), var(--blekit), var(--piasek), var(--szafran)) left bottom / 100% 0.9mm no-repeat;
+}
+.card-a5 .card-title {
+  margin: 2.5mm 0 0; font-size: calc(22pt * var(--print-scale, 1)); font-weight: 600; line-height: 1.1; color: var(--granat);
+}
+.card-a5 .card-title i { display: block; font-size: calc(17pt * var(--print-scale, 1)); font-weight: 400; }
+.card-a5 .card-sign {
+  margin: 1.5mm 0 0; font-family: var(--font-dopisek); font-size: calc(15pt * var(--print-scale, 1)); line-height: 1.1; color: var(--dopisek);
+}
+.card-a5 .card-meta {
+  display: flex; flex-wrap: wrap; gap: 1mm 4mm; list-style: none; margin: 2mm 0 0; padding: 0;
+  font-size: calc(9.5pt * var(--print-scale, 1)); color: var(--szary);
+}
+.card-a5 .card-meta li { display: inline-flex; align-items: center; gap: 1.2mm; }
+
+.card-a5 .card-section { background: var(--papier); }
+.card-a5 .card-h {
+  margin: calc(4mm * var(--print-scale, 1)) 0 1.5mm; font-family: var(--font-tytul); font-style: italic; font-weight: 400;
+  font-size: calc(14pt * var(--print-scale, 1)); line-height: 1.2; color: var(--granat);
+}
+.card-a5 .card-ingredients, .card-a5 .card-steps { margin: 0; font-size: calc(10.5pt * var(--print-scale, 1)); line-height: 1.4; }
+.card-a5 .card-ingredients { padding-left: 4.5mm; }
+.card-a5 .card-steps { padding-left: 6.5mm; }
+.card-a5 .card-steps li { margin-bottom: calc(1.5mm * var(--print-scale, 1)); padding-left: 0.5mm; }
+.card-a5 .card-steps li::marker { color: var(--granat); font-weight: 600; }
+
+/* Tył */
+.card-a5.back .card-content { align-items: stretch; }
+.card-a5 .card-polaroid {
+  position: relative; width: 104mm; margin: 2mm auto 5mm; padding: 4mm 4mm 12mm; background: #fff;
+  box-shadow: 0.6mm 1.2mm 3mm rgba(0, 0, 0, 0.18); transform: rotate(-1.2deg);
+}
+.card-a5 .card-polaroid-img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--linia); }
+.card-a5 .card-polaroid figcaption {
+  position: absolute; left: 0; right: 0; bottom: 2.5mm; text-align: center; font-family: var(--font-dopisek);
+  font-size: 15pt; line-height: 1.1; color: var(--dopisek);
+}
+.card-a5 .card-back-name { text-align: center; }
+.card-a5 .card-back-name .card-title { font-size: 20pt; }
+.card-a5 .card-back-name .card-title i { font-size: 16pt; }
+.card-a5 .card-back-name.with-photo .card-title { font-size: 15pt; }
+.card-a5 .card-back-name.with-photo .card-title i { display: inline; font-size: 15pt; }
+.card-a5 .card-back-name .card-sign { margin-top: 1mm; }
+.card-a5 .card-steps-back .card-h { margin-top: 0; }
+
+.card-a5 .card-history { text-align: center; }
+.card-a5.back .card-steps-back + .card-history { text-align: left; }
+.card-a5 .card-story { margin: 0; font-style: italic; font-size: 10pt; line-height: 1.5; color: var(--tekst); }
+
+/* Pieczątka: pierścień w gradiencie palety (conic), w środku nazwa rozdziału i numer. */
+.card-a5 .seal {
+  width: 42mm; height: 42mm; margin: 3mm auto 6mm; padding: 2.2mm; border-radius: 50%;
+  background: conic-gradient(from 200deg, var(--lawenda), var(--blekit), var(--piasek), var(--szafran), var(--lawenda));
+}
+.card-a5 .seal-inner {
+  width: 100%; height: 100%; border-radius: 50%; background: var(--papier);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 4mm;
+}
+.card-a5 .seal-name {
+  font-size: 7.5pt; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--granat);
+  line-height: 1.25; max-width: 30mm;
+}
+.card-a5 .seal-number { font-size: 34pt; font-weight: 600; line-height: 1; color: var(--granat); }
+.card-a5 .seal-name-only .seal-name { font-size: 9pt; }
+
+/* Notatki: wypełniają resztę kartki; zwijają się, gdy brakuje miejsca. */
+.card-a5 .notes-block { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; margin-top: 3mm; container-type: size; }
+/* Za mało miejsca na notatki (długi przepis) – ukryj w całości zamiast ucinać nagłówek. */
+@container (max-height: 40mm) { .card-a5 .notes-block > * { display: none !important; } }
+.card-a5 .notes-block .card-h { margin-top: 2mm; flex: none; }
+.card-a5 .notes-field { flex: none; display: flex; align-items: flex-end; gap: 2mm; height: 9mm; font-size: 9.5pt; color: var(--szary); }
+.card-a5 .notes-field i { flex: 1; height: 0; border-bottom: 0.3mm dashed var(--linia-notatek); margin-bottom: 1.6mm; }
+/* Linie przerywane: pełne poziome linie co 9 mm przykryte pionowymi paskami koloru papieru (stąd kreski). */
+.card-a5 .notes-lines {
+  flex: 1 1 0; min-height: 0;
+  background:
+    repeating-linear-gradient(to right, transparent 0 2mm, var(--papier) 2mm 3mm),
+    repeating-linear-gradient(to bottom, transparent 0 8.7mm, var(--linia-notatek) 8.7mm 9mm);
+}
