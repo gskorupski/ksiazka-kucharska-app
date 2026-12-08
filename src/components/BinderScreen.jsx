@@ -89,7 +89,7 @@ export default function BinderScreen({ recipes, onRefresh }) {
     () =>
       selected.length === 0
         ? []
-        : buildCards(selected, { cover: opts.cover, toc: opts.toc, dividers: opts.dividers, blanks: opts.blanks, tocPages: tocPages.length }),
+        : buildCards(selected, { cover: opts.cover, toc: opts.toc, dividers: opts.dividers, blanks: Number(opts.blanks) || 0, tocPages: tocPages.length }),
     [selected, opts, tocPages],
   )
   const sheets = useMemo(() => imposeSheets(cards), [cards])
@@ -207,7 +207,11 @@ export default function BinderScreen({ recipes, onRefresh }) {
           <span>Puste kartki na nowe przepisy (0–20)</span>
           <input
             type="number" inputMode="numeric" min={0} max={20} value={opts.blanks}
-            onChange={(e) => setOpt('blanks', Math.min(20, Math.max(0, parseInt(e.target.value, 10) || 0)))}
+            onChange={(e) => {
+              const v = parseInt(e.target.value, 10)
+              setOpt('blanks', Number.isNaN(v) ? '' : Math.min(20, Math.max(0, v)))
+            }}
+            onBlur={() => setOpt('blanks', Math.min(20, Math.max(0, Number(opts.blanks) || 0)))}
           />
         </label>
 

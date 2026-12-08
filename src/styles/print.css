@@ -155,8 +155,9 @@
   .binder-screen > *:not(.binder-preview) { display: none !important; }
   .binder-preview .print-area { display: block; }
   .sheet-group { display: block; }
-  .page-wrap { break-after: page; page-break-after: always; }
-  .page-wrap:last-child { break-after: auto; page-break-after: auto; }
+  /* Każda strona zaczyna się od nowej kartki papieru; pierwsza strona obszaru – bez pustej kartki przed nią. */
+  .page-wrap { break-before: page; page-break-before: always; }
+  .print-area > .sheet-group:first-child > .page-wrap.front { break-before: auto; page-break-before: auto; }
   .sheet-caption { display: none; }
   .sheet-a4 { zoom: 1; box-shadow: none; break-inside: avoid; }
   body.print-fronts .page-wrap.back, body.print-backs .page-wrap.front { display: none !important; }

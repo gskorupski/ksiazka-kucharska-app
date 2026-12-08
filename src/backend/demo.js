@@ -52,6 +52,22 @@ const SEED = [
     description: '', keywords: 'wigilia', image: '', originals: '', status: 'szkic', createdBy: 'Demo',
     createdAt: '2026-12-04T10:00:00Z', updatedBy: 'Demo', updatedAt: '2026-12-04T10:00:00Z', position: '2',
   },
+  {
+    // Przepis bez zdjęcia, historii, porcji, czasu i autora – tył z pieczątką i notatkami (test e2e druku).
+    id: 'demo-minimal', name: 'Kompot z rabarbaru', author: '', recipeCategory: 'Napoje',
+    recipeYield: '', totalTime: '', recipeIngredient: 'rabarbar\ncukier\nwoda',
+    recipeInstructions: 'Pokroić rabarbar.\nZagotować z cukrem i wodą.',
+    description: '', keywords: '', image: '', originals: '', status: 'gotowy', createdBy: 'Demo',
+    createdAt: '2026-12-05T10:00:00Z', updatedBy: 'Demo', updatedAt: '2026-12-05T10:00:00Z', position: '1',
+  },
+  {
+    // Bardzo długi przepis (20 składników, 12 kroków) – test dopasowania do kartki (e2e druku).
+    id: 'demo-huge', name: 'Wielki tort weselny', author: 'Ciocia Hela', recipeCategory: 'Ciasta i desery',
+    recipeYield: '30', totalTime: '6 h', recipeIngredient: '1 g składnika numer 1, odmierzonego wcześniej\n2 g składnika numer 2, odmierzonego wcześniej\n3 g składnika numer 3, odmierzonego wcześniej\n4 g składnika numer 4, odmierzonego wcześniej\n5 g składnika numer 5, odmierzonego wcześniej\n6 g składnika numer 6, odmierzonego wcześniej\n7 g składnika numer 7, odmierzonego wcześniej\n8 g składnika numer 8, odmierzonego wcześniej\n9 g składnika numer 9, odmierzonego wcześniej\n10 g składnika numer 10, odmierzonego wcześniej\n11 g składnika numer 11, odmierzonego wcześniej\n12 g składnika numer 12, odmierzonego wcześniej\n13 g składnika numer 13, odmierzonego wcześniej\n14 g składnika numer 14, odmierzonego wcześniej\n15 g składnika numer 15, odmierzonego wcześniej\n16 g składnika numer 16, odmierzonego wcześniej\n17 g składnika numer 17, odmierzonego wcześniej\n18 g składnika numer 18, odmierzonego wcześniej\n19 g składnika numer 19, odmierzonego wcześniej\n20 g składnika numer 20, odmierzonego wcześniej',
+    recipeInstructions: 'Krok 1: dokładnie wymieszać przygotowane składniki, odstawić na kilka minut i powoli dodawać kolejne porcje, aby masa była gładka.\nKrok 2: dokładnie wymieszać przygotowane składniki, odstawić na kilka minut i powoli dodawać kolejne porcje, aby masa była gładka.\nKrok 3: dokładnie wymieszać przygotowane składniki, odstawić na kilka minut i powoli dodawać kolejne porcje, aby masa była gładka.\nKrok 4: dokładnie wymieszać przygotowane składniki, odstawić na kilka minut i powoli dodawać kolejne porcje, aby masa była gładka.\nKrok 5: dokładnie wymieszać przygotowane składniki, odstawić na kilka minut i powoli dodawać kolejne porcje, aby masa była gładka.\nKrok 6: dokładnie wymieszać przygotowane składniki, odstawić na kilka minut i powoli dodawać kolejne porcje, aby masa była gładka.\nKrok 7: dokładnie wymieszać przygotowane składniki, odstawić na kilka minut i powoli dodawać kolejne porcje, aby masa była gładka.\nKrok 8: dokładnie wymieszać przygotowane składniki, odstawić na kilka minut i powoli dodawać kolejne porcje, aby masa była gładka.\nKrok 9: dokładnie wymieszać przygotowane składniki, odstawić na kilka minut i powoli dodawać kolejne porcje, aby masa była gładka.\nKrok 10: dokładnie wymieszać przygotowane składniki, odstawić na kilka minut i powoli dodawać kolejne porcje, aby masa była gładka.\nKrok 11: dokładnie wymieszać przygotowane składniki, odstawić na kilka minut i powoli dodawać kolejne porcje, aby masa była gładka.\nKrok 12: dokładnie wymieszać przygotowane składniki, odstawić na kilka minut i powoli dodawać kolejne porcje, aby masa była gładka.',
+    description: 'Pieczony na każde wesele w rodzinie.', keywords: '', image: '', originals: '', status: 'gotowy', createdBy: 'Demo',
+    createdAt: '2026-12-06T10:00:00Z', updatedBy: 'Demo', updatedAt: '2026-12-06T10:00:00Z', position: '2',
+  },
 ]
 
 const read = () => JSON.parse(localStorage.getItem(LS) || 'null') ?? SEED
