@@ -5,6 +5,7 @@ import {
   selectForPrint,
   buildToc,
   buildCards,
+  paginateToc,
   imposeSheets,
   fitDecision,
 } from './print.js'
@@ -95,6 +96,10 @@ describe('buildCards', () => {
     const cards = buildCards(rs, { ...opts, blanks: 2 })
     expect(cards.slice(-2).map((c) => c.kind)).toEqual(['blank', 'blank'])
   })
+  it('tocPages:2 daje dwie karty spisu', () => {
+    const cards = buildCards(rs, { ...opts, tocPages: 2 }).filter((c) => c.kind === 'toc')
+    expect(cards.map((c) => [c.key, c.tocPage])).toEqual([['toc-0', 0], ['toc-1', 1]])
+  })
   it('klucze unikalne', () => {
     const keys = buildCards(rs, { ...opts, blanks: 2 }).map((c) => c.key)
     expect(new Set(keys).size).toBe(keys.length)
@@ -121,5 +126,35 @@ describe('fitDecision', () => {
   })
   it('wszystkie przepełnione → najmniejsza i na tył', () => {
     expect(fitDecision({ overflowAtScales: [true, true, true, true], scales: PRINT_SCALES })).toEqual({ scale: 0.86, moveStepsToBack: true })
+  })
+})
+
+describe('paginateToc', () => {
+  const mk = (ch, n, from = 1) => ({ chapter: ch, entries: Array.from({ length: n }, (_, i) => ({ number: String(from + i).padStart(2, '0'), name: `P${from + i}`, author: '' })) })
+  it('pusty spis → jedna pusta strona', () => {
+    expect(paginateToc([])).toEqual([{ lines: [] }])
+  })
+  it('mały spis mieści się na jednej stronie, pusty rozdział to „Bez kategorii”', () => {
+    const pages = paginateToc([mk('', 2)])
+    expect(pages).toHaveLength(1)
+    expect(pages[0].lines[0]).toEqual({ type: 'chapter', title: 'Bez kategorii' })
+    expect(pages[0].lines).toHaveLength(3)
+  })
+  it('30 wpisów w 3 rozdziałach → 2 strony, każda ≤ 24 linie', () => {
+    const pages = paginateToc([mk('Zupy', 10), mk('Ciasta', 10, 11), mk('Dania', 10, 21)])
+    expect(pages).toHaveLength(2)
+    pages.forEach((p) => expect(p.lines.length).toBeLessThanOrEqual(24))
+    expect(pages.flatMap((p) => p.lines).filter((l) => l.type === 'entry')).toHaveLength(30)
+  })
+  it('nagłówek rozdziału nie zostaje sam na dole strony', () => {
+    // 23 linie (1+22) + nagłówek → byłby 24. linią, więc przechodzi na stronę 2
+    const pages = paginateToc([mk('Zupy', 22), mk('Ciasta', 3, 23)])
+    expect(pages[0].lines.at(-1).type).toBe('entry')
+    expect(pages[1].lines[0]).toEqual({ type: 'chapter', title: 'Ciasta' })
+  })
+  it('rozdział przeniesiony na kolejną stronę ma „(cd.)”', () => {
+    const pages = paginateToc([mk('Zupy', 30)])
+    expect(pages[0].lines[0].title).toBe('Zupy')
+    expect(pages[1].lines[0]).toEqual({ type: 'chapter', title: 'Zupy (cd.)' })
   })
 })
