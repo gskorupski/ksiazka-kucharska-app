@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { PRINT_SCALES, fitDecision } from '../lib/print.js'
+import { PRINT_SCALES, fitWithMove } from '../lib/print.js'
 
 const overflows = (el) => el.scrollHeight - el.clientHeight > 1
 const sel = (id) => (window.CSS?.escape ? CSS.escape(id) : id)
@@ -9,7 +9,19 @@ const recipesOf = (cards) => cards.filter((c) => c.kind === 'recipe').map((c) =>
 const keyOf = (recipes) => recipes.map((r) => `${r.id}@${r.updatedAt}`).join('|')
 
 // Mierzy przody kartek przepisów w ukrytej „sondzie” (.fit-probe, rozmiar 1:1) dla kolejnych PRINT_SCALES.
-// Zwraca mapę id → { scale, moveStepsToBack }. Sonda renderuje RecipeCardFront w [data-probe-front="id"].
+// Sonda renderuje pełny przód w [data-probe-front="id"] i przód bez przygotowania w [data-probe-front-moved="id"].
+// Zwraca mapę id → { scale, moveStepsToBack, tooLong } (fitWithMove).
+const measure = (card) => {
+  const content = card?.querySelector('.card-content')
+  if (!content) return null
+  const res = PRINT_SCALES.map((s) => {
+    card.style.setProperty('--print-scale', s)
+    return overflows(content)
+  })
+  card.style.setProperty('--print-scale', 1)
+  return res
+}
+
 export function useFitCards(cards, probeRef) {
   const recipes = useMemo(() => recipesOf(cards), [cards])
   const key = useMemo(() => keyOf(recipes), [recipes])
@@ -23,15 +35,10 @@ export function useFitCards(cards, probeRef) {
       if (cancelled || !root) return
       const fits = {}
       for (const r of recipes) {
-        const card = root.querySelector(`[data-probe-front="${sel(r.id)}"] .card-a5`)
-        const content = card?.querySelector('.card-content')
-        if (!content) continue
-        const overflowAtScales = PRINT_SCALES.map((s) => {
-          card.style.setProperty('--print-scale', s)
-          return overflows(content)
-        })
-        card.style.setProperty('--print-scale', 1)
-        fits[r.id] = fitDecision({ overflowAtScales })
+        const front = measure(root.querySelector(`[data-probe-front="${sel(r.id)}"] .card-a5`))
+        if (!front) continue
+        const moved = measure(root.querySelector(`[data-probe-front-moved="${sel(r.id)}"] .card-a5`)) || []
+        fits[r.id] = fitWithMove(front, moved)
       }
       if (!cancelled) setState({ key, fits })
     })()
@@ -43,8 +50,8 @@ export function useFitCards(cards, probeRef) {
 
 // Dopasowanie tyłów (sonda [data-probe-back="id"], RecipeCardBack z stepsOnBack wg fits, scale 1, bez clampStory):
 // najpierw pierwsza skala z PRINT_SCALES, przy której tył się mieści; jeśli żadna – skrócenie historii (tylko gdy jest
-// description) i ponowny dobór skali; jeśli nadal za długo – tooLong. Zwraca { backFit: id → { scale, clamp }, tooLong: Set }.
-const NONE = { backFit: EMPTY, tooLong: new Set() }
+// description) i ponowny dobór skali; jeśli nadal za długo – tooLong. Zwraca { backFit: id → { scale, clamp }, tooLong: Set, ready }.
+const NONE = { backFit: EMPTY, tooLong: new Set(), ready: false }
 
 export function useBackFit(cards, fits, probeRef, failedKey = '') {
   const recipes = useMemo(() => recipesOf(cards), [cards])
@@ -90,5 +97,5 @@ export function useBackFit(cards, fits, probeRef, failedKey = '') {
     return () => { cancelled = true }
   }, [k])
 
-  return state.k === k ? state : NONE
+  return state.k === k ? { ...state, ready: true } : NONE
 }

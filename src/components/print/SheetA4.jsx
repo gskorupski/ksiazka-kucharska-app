@@ -41,7 +41,9 @@ export default function SheetA4({ cards, side, ctx }) {
   return (
     <div className="sheet-a4">
       {cards.map((c, i) => (
-        <div className="sheet-half" key={`${c.key}-${i}`}>{renderCard(c, side, ctx)}</div>
+        <div className="sheet-half" key={`${c.key}-${i}`} data-recipe={c.kind === 'recipe' ? c.recipe.id : undefined}>
+          {renderCard(c, side, ctx)}
+        </div>
       ))}
       <div className="cut-line" aria-hidden="true" />
     </div>

@@ -41,6 +41,28 @@ async function openSegregator(page) {
     await page.goto(url)
     await page.getByRole('button', { name: /Dodaj przepis/ }).waitFor()
 
+    // Skrajnie długi przepis (25 składników × ~80 znaków, 12 kroków × ~170 znaków) – tylko w tej sesji testu.
+    // Ma dostać ostrzeżenie „za długi”, a żadna kartka nie może być przepełniona bez ostrzeżenia.
+    const EXTREME = 'Ekstremalnie długi pasztet'
+    const extremeIngr = Array.from({ length: 25 }, (_, i) =>
+      `${i + 1} dag składnika numer ${i + 1}, starannie odmierzonego i przesianego dzień wcześniej`.padEnd(80, '.').slice(0, 80))
+    const extremeSteps = Array.from({ length: 12 }, (_, i) =>
+      `Krok ${i + 1}: bardzo dokładnie wymieszać wszystkie przygotowane składniki, odstawić na kilkanaście minut w chłodne miejsce i powoli dodawać kolejne porcje, aż masa będzie gładka.`.padEnd(170, '.').slice(0, 170))
+    await page.getByRole('button', { name: /Dodaj przepis/ }).click()
+    await page.locator('.wizard-foot').getByRole('button', { name: 'Dalej' }).click()
+    await page.getByLabel('Nazwa przepisu').fill(EXTREME)
+    await page.getByLabel(/Składniki/).fill(extremeIngr.join('\n'))
+    await page.getByLabel(/Przygotowanie/).fill(extremeSteps.join('\n'))
+    await page.locator('.wizard-foot').getByRole('button', { name: 'Dalej' }).click()
+    await page.getByRole('button', { name: 'Zupy', exact: true }).click()
+    await page.getByRole('button', { name: 'Babcia Celinka', exact: true }).click()
+    await page.getByRole('button', { name: 'Gotowy do książki' }).click()
+    await page.locator('.wizard-foot').getByRole('button', { name: 'Dalej' }).click()
+    await page.locator('.wizard-foot').getByRole('button', { name: 'Zapisz' }).click()
+    await page.waitForURL(/#\/przepis\//)
+    await page.goto(url)
+    await page.getByRole('button', { name: /Dodaj przepis/ }).waitFor()
+
     // Przepis ze zdjęciem potrawy (tył z polaroidem) – w tej samej sesji strony (zdjęcia demo żyją w pamięci).
     await page.getByRole('button', { name: /Dodaj przepis/ }).click()
     await page.locator('.wizard-foot').getByRole('button', { name: 'Dalej' }).click()
@@ -95,14 +117,31 @@ async function openSegregator(page) {
     const warnText = (await page.locator('.binder-warn').innerText().catch(() => '')) || ''
     check(/Wielki tort weselny.*przeniesione na tył/.test(warnText), `ostrzeżenie: brak „przeniesione na tył” dla Wielkiego tortu (${warnText.replace(/\s+/g, ' ')})`)
     const tooLongNames = [...warnText.matchAll(/„([^”]+)” – przepis za długi/g)].map((x) => x[1])
+    check(tooLongNames.includes(EXTREME), `ostrzeżenie: brak „za długi” dla „${EXTREME}” (${warnText.replace(/\s+/g, ' ')})`)
 
-    // Żadna kartka nie jest przepełniona (poza wymienionymi jako „za długi”).
-    const overflowing = await page.evaluate(() =>
-      [...document.querySelectorAll('.print-area .card-content')]
-        .filter((c) => c.scrollHeight > c.clientHeight + 1)
-        .map((c) => c.querySelector('.card-title')?.textContent?.trim() || '(bez tytułu)'))
-    const unexplained = overflowing.filter((t) => !tooLongNames.some((n) => t.includes(n)))
-    check(unexplained.length === 0, `przepełnione kartki bez ostrzeżenia: ${unexplained.join(' | ')}`)
+    // Przepis bez zdjęcia, historii, porcji, czasu i autora: bez pustych etykiet/nagłówków, na tyle pieczątka.
+    const minimal = await page.evaluate(() => {
+      const halves = (side) => [...document.querySelectorAll(`.print-area .page-wrap.${side} .sheet-half[data-recipe="demo-minimal"]`)]
+      const [front] = halves('front')
+      const [back] = halves('back')
+      if (!front || !back) return { missing: true }
+      const problems = []
+      for (const [name, el] of [['przód', front], ['tył', back]]) {
+        const text = el.innerText
+        for (const word of ['Porcje', 'Czas', 'Historia', 'Autor']) if (text.includes(word)) problems.push(`${name}: „${word}”`)
+        for (const h of el.querySelectorAll('h1, h2, h3, .card-h, .card-eyebrow, .card-sign, .card-meta, .card-meta li, figcaption')) {
+          if (!h.textContent.trim()) problems.push(`${name}: pusty ${h.className || h.tagName}`)
+        }
+        for (const sec of el.querySelectorAll('.card-section')) {
+          if (sec.classList.contains('notes-block')) continue
+          if (!sec.querySelector('li, p')) problems.push(`${name}: sekcja „${sec.querySelector('.card-h')?.textContent}” bez treści`)
+        }
+      }
+      return { problems, seal: Boolean(back.querySelector('.seal')), polaroid: Boolean(back.querySelector('.card-polaroid')) }
+    })
+    check(!minimal.missing, 'demo-minimal: brak kartki w podglądzie')
+    check(!minimal.problems?.length, `demo-minimal: puste etykiety/nagłówki: ${(minimal.problems || []).join(' | ')}`)
+    check(minimal.seal && !minimal.polaroid, 'demo-minimal: tył bez pieczątki')
 
     // Tył przepisu ze zdjęciem: polaroid z wczytanym obrazem.
     const photoBack = page.locator('.print-area .page-wrap.back .card-a5.back', { has: page.locator('.card-polaroid') }).first()
@@ -123,6 +162,18 @@ async function openSegregator(page) {
 
     // PDF A4 poziomo: 2 strony na arkusz
     await page.emulateMedia({ media: 'print' })
+
+    // W druku (zoom 1): żadna kartka nie jest przepełniona, poza przepisami z ostrzeżeniem „za długi”.
+    const overflowing = await page.evaluate(() =>
+      [...document.querySelectorAll('.print-area .sheet-half')]
+        .filter((h) => [...h.querySelectorAll('.card-content')].some((c) => c.scrollHeight > c.clientHeight + 1))
+        .map((h) => {
+          const id = h.dataset.recipe
+          const front = id && document.querySelector(`.print-area .page-wrap.front .sheet-half[data-recipe="${CSS.escape(id)}"] .card-title`)
+          return front?.textContent?.trim() || h.querySelector('.card-title')?.textContent?.trim() || `(bez tytułu, ${h.closest('.page-wrap').className})`
+        }))
+    const unexplained = overflowing.filter((t) => !tooLongNames.some((n) => t.includes(n)))
+    check(unexplained.length === 0, `przepełnione kartki bez ostrzeżenia (druk): ${unexplained.join(' | ')}`)
     const pdf = await page.pdf({ format: 'A4', landscape: true, printBackground: true })
     const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length
     check(pages === 2 * expectedSheets, `PDF: ${pages} stron, oczekiwano ${2 * expectedSheets}`)

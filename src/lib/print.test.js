@@ -8,6 +8,7 @@ import {
   paginateToc,
   imposeSheets,
   fitDecision,
+  fitWithMove,
 } from './print.js'
 
 const r = (o) => ({ id: 'x', name: 'N', author: '', recipeCategory: '', position: '', status: 'gotowy', createdAt: '2026-01-01', updatedAt: '2026-01-01', printedAt: '', ...o })
@@ -126,6 +127,22 @@ describe('fitDecision', () => {
   })
   it('wszystkie przepełnione → najmniejsza i na tył', () => {
     expect(fitDecision({ overflowAtScales: [true, true, true, true], scales: PRINT_SCALES })).toEqual({ scale: 0.86, moveStepsToBack: true })
+  })
+})
+
+describe('fitWithMove', () => {
+  it('przód mieści się → bez przenoszenia, bez ostrzeżenia', () => {
+    expect(fitWithMove([true, false, false, false], [false, false, false, false])).toEqual({ scale: 0.95, moveStepsToBack: false, tooLong: false })
+  })
+  it('przód się nie mieści → przeniesienie, pierwsza skala, przy której mieści się przód bez przygotowania', () => {
+    expect(fitWithMove([true, true, true, true], [false, false, false, false])).toEqual({ scale: 1, moveStepsToBack: true, tooLong: false })
+    expect(fitWithMove([true, true, true, true], [true, true, false, false])).toEqual({ scale: 0.9, moveStepsToBack: true, tooLong: false })
+  })
+  it('nawet po przeniesieniu się nie mieści → najmniejsza skala i tooLong', () => {
+    expect(fitWithMove([true, true, true, true], [true, true, true, true])).toEqual({ scale: 0.86, moveStepsToBack: true, tooLong: true })
+  })
+  it('brak pomiaru przodu bez przygotowania → traktowany jako przepełniony', () => {
+    expect(fitWithMove([true, true, true, true], [])).toEqual({ scale: 0.86, moveStepsToBack: true, tooLong: true })
   })
 })
 

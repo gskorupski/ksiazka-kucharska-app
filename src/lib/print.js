@@ -91,3 +91,15 @@ export function fitDecision({ overflowAtScales, scales = PRINT_SCALES }) {
   if (i !== -1) return { scale: scales[i], moveStepsToBack: false }
   return { scale: scales[scales.length - 1], moveStepsToBack: true }
 }
+
+// Dopasowanie przodu z możliwym przeniesieniem przygotowania na tył.
+// frontOverflowAtScales – pełny przód przy kolejnych skalach; movedOverflowAtScales – przód bez przygotowania.
+// Pełny przód mieści się → jak fitDecision. Inaczej: przeniesienie i pierwsza skala, przy której mieści się przód
+// bez przygotowania; jeśli żadna – najmniejsza skala i tooLong (tekst nie może być ucięty po cichu).
+export function fitWithMove(frontOverflowAtScales, movedOverflowAtScales, scales = PRINT_SCALES) {
+  const d = fitDecision({ overflowAtScales: frontOverflowAtScales, scales })
+  if (!d.moveStepsToBack) return { ...d, tooLong: false }
+  const i = scales.findIndex((_, j) => movedOverflowAtScales[j] === false)
+  if (i !== -1) return { scale: scales[i], moveStepsToBack: true, tooLong: false }
+  return { scale: scales[scales.length - 1], moveStepsToBack: true, tooLong: true }
+}

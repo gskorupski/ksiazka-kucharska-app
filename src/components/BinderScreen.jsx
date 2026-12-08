@@ -11,6 +11,10 @@ import { Printer, Check } from './Icon.jsx'
 const SHEET_PX = 297 * (96 / 25.4) // szerokość arkusza A4 poziomo w px (CSS)
 const DEDICATION_KEY = 'kk.dedication'
 const DEDICATION_MAX = 300
+const DEDICATION_LINES = 12 // więcej linii nie zmieści się na odwrocie okładki
+
+// Dedykacja: maks. DEDICATION_MAX znaków i DEDICATION_LINES linii.
+const clampDedication = (v) => v.split('\n').slice(0, DEDICATION_LINES).join('\n').slice(0, DEDICATION_MAX)
 
 const plural = (n, one, few, many) =>
   n === 1 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many
@@ -23,7 +27,7 @@ const DEFAULTS = {
 }
 
 const loadDedication = () => {
-  try { return (localStorage.getItem(DEDICATION_KEY) || '').slice(0, DEDICATION_MAX) } catch { return '' }
+  try { return clampDedication(localStorage.getItem(DEDICATION_KEY) || '') } catch { return '' }
 }
 
 // Czeka, aż wszystkie zdjęcia w obszarze druku się wczytają (albo zgłoszą błąd), maks. `ms`.
@@ -56,6 +60,7 @@ export default function BinderScreen({ recipes, onRefresh }) {
   const areaWrap = useRef(null)
   const area = useRef(null)
   const probe = useRef(null)
+  const printedAt = useRef(null) // chwila rozpoczęcia ostatniego druku w tej wizycie
 
   const changeMode = (m) => {
     setMode(m)
@@ -96,13 +101,13 @@ export default function BinderScreen({ recipes, onRefresh }) {
 
   const fits = useFitCards(cards, probe)
   const failedKey = [...failed].sort().join(',')
-  const { backFit, tooLong } = useBackFit(cards, fits, probe, failedKey)
+  const { backFit, tooLong, ready: backReady } = useBackFit(cards, fits, probe, failedKey)
   const fitsReady = selected.every((r) => fits[r.id])
 
   const warnings = [
     ...selected.filter((r) => fits[r.id]?.moveStepsToBack).map((r) => `„${displayName(r)}” – przygotowanie przeniesione na tył kartki`),
     ...selected.filter((r) => backFit[r.id]?.clamp && r.description).map((r) => `„${displayName(r)}” – historia na tyle kartki została skrócona`),
-    ...selected.filter((r) => tooLong.has(r.id)).map((r) => `„${displayName(r)}” – przepis za długi nawet po przeniesieniu przygotowania na tył; skróć tekst`),
+    ...selected.filter((r) => tooLong.has(r.id) || fits[r.id]?.tooLong).map((r) => `„${displayName(r)}” – przepis za długi nawet po przeniesieniu przygotowania na tył; skróć tekst`),
   ]
 
   const ctx = {
@@ -119,6 +124,7 @@ export default function BinderScreen({ recipes, onRefresh }) {
 
   async function doPrint(bodyClass) {
     if (!area.current) return
+    printedAt.current = new Date().toISOString()
     setPreparing(true)
     await waitForImages(area.current)
     setPreparing(false)
@@ -136,7 +142,7 @@ export default function BinderScreen({ recipes, onRefresh }) {
     setBusy(true)
     setNote('')
     try {
-      await backend.markPrinted(selected.map((r) => r.id), new Date().toISOString())
+      await backend.markPrinted(selected.map((r) => r.id), printedAt.current || new Date().toISOString())
       await onRefresh()
       setNote(`Oznaczono ${n} ${plural(n, 'przepis', 'przepisy', 'przepisów')} jako wydrukowane.`)
     } catch (e) {
@@ -152,7 +158,9 @@ export default function BinderScreen({ recipes, onRefresh }) {
   const n = selected.length
   const m = sheets.length
   const empty = n === 0
-  const canPrint = !empty && !preparing && fitsReady
+  const canPrint = !empty && !preparing && fitsReady && backReady
+  const charsLeft = DEDICATION_MAX - dedication.length
+  const linesLeft = DEDICATION_LINES - (dedication ? dedication.split('\n').length : 0)
 
   let lastChapter = null
 
@@ -220,10 +228,12 @@ export default function BinderScreen({ recipes, onRefresh }) {
             <span>Dedykacja na odwrocie okładki</span>
             <textarea
               rows={3} maxLength={DEDICATION_MAX} value={dedication}
-              onChange={(e) => setDedication(e.target.value.slice(0, DEDICATION_MAX))}
+              onChange={(e) => setDedication(clampDedication(e.target.value))}
               placeholder="Np. Dla Ani, z miłością – babcia"
             />
-            <small className="muted">{dedication.length}/{DEDICATION_MAX}</small>
+            <small className="muted">
+              Zostało: {charsLeft} {plural(charsLeft, 'znak', 'znaki', 'znaków')}, {linesLeft} {plural(linesLeft, 'linia', 'linie', 'linii')}
+            </small>
           </label>
         )}
       </section>
@@ -285,6 +295,7 @@ export default function BinderScreen({ recipes, onRefresh }) {
         {selected.map((r) => (
           <div key={r.id}>
             <div data-probe-front={r.id}><RecipeCardFront recipe={r} scale={1} stepsOnBack={false} /></div>
+            <div data-probe-front-moved={r.id}><RecipeCardFront recipe={r} scale={1} stepsOnBack /></div>
             <div data-probe-back={r.id}>
               <RecipeCardBack recipe={r} stepsOnBack={Boolean(fits[r.id]?.moveStepsToBack)} photoFailed={failed.has(r.id)} measureOnly />
             </div>
