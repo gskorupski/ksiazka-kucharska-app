@@ -8,7 +8,7 @@ import NotesBlock from './NotesBlock.jsx'
 // stepsOnBack: zamiast zdjęcia/pieczątki – „Przygotowanie (ciąg dalszy)”, potem historia i notatki, jeśli jest miejsce.
 // photoFailed: zdjęcia nie udało się wczytać → pieczątka; onPhotoFail: zgłoszenie błędu zdjęcia;
 // clampStory: skrócona historia (gdy tył się nie mieści); measureOnly: bez pobierania zdjęcia (do pomiaru).
-export default function RecipeCardBack({ recipe, stepsOnBack = false, photoFailed = false, onPhotoFail, clampStory = false, measureOnly = false }) {
+export default function RecipeCardBack({ recipe, stepsOnBack = false, photoFailed = false, onPhotoFail, clampStory = false, measureOnly = false, scale = 1 }) {
   const [first, second] = splitTitle(displayName(recipe))
   const steps = lines(recipe.recipeInstructions)
   const signature = recipe.author ? `— ${recipe.author}` : ''
@@ -16,7 +16,7 @@ export default function RecipeCardBack({ recipe, stepsOnBack = false, photoFaile
   const showSteps = stepsOnBack && steps.length > 0
 
   return (
-    <article className="card-a5 back" style={{ '--print-scale': 1 }}>
+    <article className="card-a5 back" style={{ '--print-scale': scale }}>
       <div className="card-tab" aria-hidden="true" />
       <div className="card-content">
         {showSteps ? (

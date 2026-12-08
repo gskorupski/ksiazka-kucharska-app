@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { backend } from '../backend/index.js'
 import { buildCards, buildToc, imposeSheets, paginateToc, selectForPrint } from '../lib/print.js'
 import { displayName } from '../lib/recipe.js'
-import { useBackOverflow, useFitCards } from '../hooks/useFitCards.js'
+import { useBackFit, useFitCards } from '../hooks/useFitCards.js'
 import SheetA4 from './print/SheetA4.jsx'
 import RecipeCardFront from './print/RecipeCardFront.jsx'
 import RecipeCardBack from './print/RecipeCardBack.jsx'
@@ -39,6 +39,8 @@ function waitForImages(root, ms = 15000) {
     tick()
   })
 }
+
+const clearPrintClasses = () => document.body.classList.remove('print-fronts', 'print-backs')
 
 export default function BinderScreen({ recipes, onRefresh }) {
   const [mode, setMode] = useState('all')
@@ -81,7 +83,8 @@ export default function BinderScreen({ recipes, onRefresh }) {
     () => selectForPrint(recipes, { mode, selectedIds, includeDrafts }),
     [recipes, mode, selectedIds, includeDrafts],
   )
-  const tocPages = useMemo(() => paginateToc(buildToc(selected)), [selected])
+  // Spis treści zawsze z całego segregatora (wszystkie drukowalne przepisy), niezależnie od trybu i zaznaczenia.
+  const tocPages = useMemo(() => paginateToc(buildToc(printable)), [printable])
   const cards = useMemo(
     () =>
       selected.length === 0
@@ -93,12 +96,13 @@ export default function BinderScreen({ recipes, onRefresh }) {
 
   const fits = useFitCards(cards, probe)
   const failedKey = [...failed].sort().join(',')
-  const clamped = useBackOverflow(cards, fits, probe, failedKey)
+  const { backFit, tooLong } = useBackFit(cards, fits, probe, failedKey)
   const fitsReady = selected.every((r) => fits[r.id])
 
   const warnings = [
     ...selected.filter((r) => fits[r.id]?.moveStepsToBack).map((r) => `„${displayName(r)}” – przygotowanie przeniesione na tył kartki`),
-    ...selected.filter((r) => clamped.has(r.id)).map((r) => `„${displayName(r)}” – historia na tyle kartki została skrócona`),
+    ...selected.filter((r) => backFit[r.id]?.clamp && r.description).map((r) => `„${displayName(r)}” – historia na tyle kartki została skrócona`),
+    ...selected.filter((r) => tooLong.has(r.id)).map((r) => `„${displayName(r)}” – przepis za długi nawet po przeniesieniu przygotowania na tył; skróć tekst`),
   ]
 
   const ctx = {
@@ -106,19 +110,22 @@ export default function BinderScreen({ recipes, onRefresh }) {
     dedication,
     year: new Date().getFullYear(),
     fits,
-    clamped,
+    backFit,
     failed,
     onPhotoFail: (id) => setFailed((s) => (s.has(id) ? s : new Set(s).add(id))),
   }
+
+  useEffect(() => clearPrintClasses, [])
 
   async function doPrint(bodyClass) {
     if (!area.current) return
     setPreparing(true)
     await waitForImages(area.current)
     setPreparing(false)
+    clearPrintClasses()
     if (bodyClass) {
       document.body.classList.add(bodyClass)
-      window.addEventListener('afterprint', () => document.body.classList.remove(bodyClass), { once: true })
+      window.addEventListener('afterprint', clearPrintClasses, { once: true })
     }
     window.print()
   }

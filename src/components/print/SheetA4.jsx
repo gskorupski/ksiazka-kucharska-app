@@ -6,7 +6,7 @@ import RecipeCardFront from './RecipeCardFront.jsx'
 import RecipeCardBack from './RecipeCardBack.jsx'
 
 // Jedna kartka A5 (przód albo tył) wg rodzaju z buildCards/imposeSheets.
-// ctx: { tocPages, dedication, year, fits, clamped, failed, onPhotoFail }
+// ctx: { tocPages, dedication, year, fits, backFit, failed, onPhotoFail }
 export function renderCard(card, side, ctx) {
   switch (card.kind) {
     case 'cover':
@@ -26,7 +26,8 @@ export function renderCard(card, side, ctx) {
           stepsOnBack={fit.moveStepsToBack}
           photoFailed={ctx.failed.has(r.id)}
           onPhotoFail={() => ctx.onPhotoFail(r.id)}
-          clampStory={ctx.clamped.has(r.id)}
+          clampStory={ctx.backFit[r.id]?.clamp ?? false}
+          scale={ctx.backFit[r.id]?.scale ?? 1}
         />
       )
     }

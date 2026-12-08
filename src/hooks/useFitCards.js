@@ -41,12 +41,15 @@ export function useFitCards(cards, probeRef) {
   return state.key === key ? state.fits : EMPTY
 }
 
-// Tyły, które się nie mieszczą (długa historia + zdjęcie, długie przygotowanie na tyle): zwraca Set id.
-// Sonda: [data-probe-back="id"] z RecipeCardBack (stepsOnBack wg fits, bez clampStory).
-export function useBackOverflow(cards, fits, probeRef, failedKey = '') {
+// Dopasowanie tyłów (sonda [data-probe-back="id"], RecipeCardBack z stepsOnBack wg fits, scale 1, bez clampStory):
+// najpierw pierwsza skala z PRINT_SCALES, przy której tył się mieści; jeśli żadna – skrócenie historii (tylko gdy jest
+// description) i ponowny dobór skali; jeśli nadal za długo – tooLong. Zwraca { backFit: id → { scale, clamp }, tooLong: Set }.
+const NONE = { backFit: EMPTY, tooLong: new Set() }
+
+export function useBackFit(cards, fits, probeRef, failedKey = '') {
   const recipes = useMemo(() => recipesOf(cards), [cards])
-  const [state, setState] = useState({ k: null, set: new Set() })
-  const k = `${keyOf(recipes)}#${failedKey}#${recipes.map((r) => fits[r.id]?.moveStepsToBack ? 1 : 0).join('')}#${Object.keys(fits).length}`
+  const [state, setState] = useState({ k: null, ...NONE })
+  const k = `${keyOf(recipes)}#${failedKey}#${recipes.map((r) => (fits[r.id]?.moveStepsToBack ? 1 : 0)).join('')}#${Object.keys(fits).length}`
 
   useEffect(() => {
     let cancelled = false
@@ -54,15 +57,38 @@ export function useBackOverflow(cards, fits, probeRef, failedKey = '') {
       try { await document.fonts?.ready } catch { /* ignoruj */ }
       const root = probeRef.current
       if (cancelled || !root) return
-      const set = new Set()
+      const backFit = {}
+      const tooLong = new Set()
       for (const r of recipes) {
-        const content = root.querySelector(`[data-probe-back="${sel(r.id)}"] .card-content`)
-        if (content && overflows(content)) set.add(r.id)
+        const card = root.querySelector(`[data-probe-back="${sel(r.id)}"] .card-a5`)
+        const content = card?.querySelector('.card-content')
+        if (!content) continue
+        const firstFit = () => PRINT_SCALES.find((s) => {
+          card.style.setProperty('--print-scale', s)
+          return !overflows(content)
+        })
+        let scale = firstFit()
+        let clamp = false
+        if (scale === undefined) {
+          const story = card.querySelector('.card-story')
+          if (story && r.description) {
+            story.classList.add('clamp')
+            clamp = true
+            scale = firstFit()
+            story.classList.remove('clamp')
+          }
+        }
+        card.style.setProperty('--print-scale', 1)
+        if (scale === undefined) {
+          scale = PRINT_SCALES[PRINT_SCALES.length - 1]
+          tooLong.add(r.id)
+        }
+        backFit[r.id] = { scale, clamp }
       }
-      if (!cancelled) setState({ k, set })
+      if (!cancelled) setState({ k, backFit, tooLong })
     })()
     return () => { cancelled = true }
   }, [k])
 
-  return state.set
+  return state.k === k ? state : NONE
 }
