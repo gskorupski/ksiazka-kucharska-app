@@ -1,0 +1,40 @@
+/* Ekran „Segregator”: opcje, ostrzeżenia, podgląd arkuszy. Wygląd druku: print.css. */
+.binder-screen { padding: 0.5rem 0 calc(3rem + var(--safe-bottom)); }
+.binder-title { margin: 0.1rem 0 0; font-size: 2rem; font-weight: 600; color: var(--granat); }
+.binder-lead { margin: 0.3rem 0 1rem; }
+.binder-card { background: #fff; border: 1.5px solid #e6dfcf; border-radius: 12px; padding: 0.5rem 1rem 1rem; display: flex; flex-direction: column; gap: 0.25rem; }
+.binder-mode { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+.binder-mode legend { padding: 0; font-weight: 600; color: var(--granat); margin: 0.5rem 0 0.1rem; width: 100%; }
+.binder-choice { flex-direction: row; justify-content: flex-start; margin: 0; font-weight: 400; display: flex; align-items: center; gap: 0.6rem; min-height: var(--tap); font-size: 1rem; cursor: pointer; }
+.binder-choice input { padding: 0; min-height: 0; width: 22px; height: 22px; flex: none; accent-color: var(--granat); margin: 0; }
+.binder-toggles { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+.binder-field { margin: 0.5rem 0 0; display: flex; flex-direction: column; gap: 0.3rem; margin-top: 0.5rem; font-weight: 600; color: var(--granat); }
+.binder-field input, .binder-field textarea { font-size: 1rem; font-weight: 400; color: var(--tekst); }
+.binder-field input[type='number'] { max-width: 8rem; min-height: 44px; }
+.binder-pick { max-height: 18rem; overflow: auto; border: 1px solid var(--linia); border-radius: 8px; padding: 0.5rem 0.75rem; margin: 0.25rem 0; }
+.binder-pick-bar { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.binder-chapter { margin: 0.75rem 0 0; font-size: 0.95rem; color: var(--granat); font-family: var(--font-tytul); font-style: italic; }
+.binder-summary { margin: 1rem 0 0.5rem; font-weight: 600; color: var(--granat); font-size: 1.05rem; }
+.binder-empty { background: var(--akcent-jasny); border-radius: 12px; padding: 1rem; margin: 0.5rem 0; }
+.binder-warn { background: #fdf3dc; border-left: 4px solid var(--szafran); border-radius: 8px; padding: 0.6rem 1rem; margin: 0.5rem 0; color: #5a4310; }
+.binder-warn ul { margin: 0.4rem 0 0; padding-left: 1.2rem; }
+.binder-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1rem 0 0.5rem; }
+.binder-actions button { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 48px; font-size: 1rem; }
+.binder-status { margin: 0.4rem 0; font-weight: 600; color: var(--granat); }
+.binder-help { background: #fff; border: 1.5px dashed #d9cbb0; border-radius: 12px; padding: 0.6rem 1rem; margin: 0.75rem 0 1.25rem; font-size: 1rem; }
+.binder-help p { margin: 0.3rem 0 0; }
+
+/* Podgląd: obszar druku widoczny na ekranie, arkusze zmniejszone zoomem. */
+.binder-preview { width: 100%; }
+.print-area { display: flex; flex-direction: column; gap: 1.25rem; }
+.sheet-group { display: flex; flex-direction: column; gap: 1.25rem; }
+.sheet-caption { margin: 0 0 0.35rem; font-weight: 600; color: var(--granat); font-size: 1rem; }
+.sheet-a4 {
+  zoom: var(--pz, 0.4); position: relative; display: flex; width: 297mm; height: 210mm; overflow: hidden;
+  background: #fff; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+  print-color-adjust: exact; -webkit-print-color-adjust: exact;
+}
+.sheet-half { width: 148.5mm; height: 210mm; flex: none; overflow: hidden; display: flex; justify-content: center; }
+.cut-line { position: absolute; top: 0; bottom: 0; left: 50%; border-left: 0.3mm dashed #8b8b93; pointer-events: none; z-index: 2; }
+
+.fit-probe { position: absolute; left: -99999px; top: 0; visibility: hidden; pointer-events: none; }

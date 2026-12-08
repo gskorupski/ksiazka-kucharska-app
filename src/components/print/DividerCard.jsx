@@ -6,7 +6,7 @@ export default function DividerCard({ chapter, side = 'front' }) {
     return (
       <article className="card-a5 back" style={{ '--print-scale': 1 }}>
         <div className="card-tab" aria-hidden="true" />
-        <div className="card-content" />
+        <div className="card-content"><div className="ruled-fill" aria-hidden="true" /></div>
       </article>
     )
   }

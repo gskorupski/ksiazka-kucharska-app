@@ -6,11 +6,13 @@ import NotesBlock from './NotesBlock.jsx'
 
 // Tył kartki A5: polaroid (jest zdjęcie potrawy) albo pieczątka rozdziału; nazwa, podpis, historia, notatki.
 // stepsOnBack: zamiast zdjęcia/pieczątki – „Przygotowanie (ciąg dalszy)”, potem historia i notatki, jeśli jest miejsce.
-export default function RecipeCardBack({ recipe, stepsOnBack = false }) {
+// photoFailed: zdjęcia nie udało się wczytać → pieczątka; onPhotoFail: zgłoszenie błędu zdjęcia;
+// clampStory: skrócona historia (gdy tył się nie mieści); measureOnly: bez pobierania zdjęcia (do pomiaru).
+export default function RecipeCardBack({ recipe, stepsOnBack = false, photoFailed = false, onPhotoFail, clampStory = false, measureOnly = false }) {
   const [first, second] = splitTitle(displayName(recipe))
   const steps = lines(recipe.recipeInstructions)
   const signature = recipe.author ? `— ${recipe.author}` : ''
-  const hasPhoto = Boolean(recipe.image)
+  const hasPhoto = Boolean(recipe.image) && !photoFailed
   const showSteps = stepsOnBack && steps.length > 0
 
   return (
@@ -26,7 +28,11 @@ export default function RecipeCardBack({ recipe, stepsOnBack = false }) {
           <>
             {hasPhoto ? (
               <figure className="card-polaroid">
-                <Photo photo={{ id: recipe.image }} alt={`Zdjęcie: ${recipe.name || 'potrawa'}`} className="card-polaroid-img" />
+                {measureOnly ? (
+                  <div className="card-polaroid-img" />
+                ) : (
+                  <Photo photo={{ id: recipe.image }} alt={`Zdjęcie: ${recipe.name || 'potrawa'}`} className="card-polaroid-img" eager onFail={onPhotoFail} />
+                )}
                 {signature && <figcaption className="hand">{signature}</figcaption>}
               </figure>
             ) : (
@@ -45,7 +51,7 @@ export default function RecipeCardBack({ recipe, stepsOnBack = false }) {
         {recipe.description && (
           <section className="card-section card-history">
             <h3 className="card-h">Historia</h3>
-            <p className="card-story">{recipe.description}</p>
+            <p className={`card-story${clampStory ? ' clamp' : ''}`}>{recipe.description}</p>
           </section>
         )}
 

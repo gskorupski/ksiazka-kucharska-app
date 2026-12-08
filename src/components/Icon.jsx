@@ -2,7 +2,7 @@ import {
   Search as LSearch, Plus as LPlus, Camera as LCamera, ChevronLeft as LChevronLeft, Menu as LMenu,
   Clock as LClock, Users as LUsers, Heart as LHeart, Pencil as LPencil, Trash2 as LTrash2,
   Check as LCheck, Sparkles as LSparkles, X as LX, RefreshCw as LRefreshCw, LogOut as LLogOut,
-  FileSpreadsheet as LFileSpreadsheet, Folder as LFolder, ChevronRight as LChevronRight, Save as LSave,
+  FileSpreadsheet as LFileSpreadsheet, Folder as LFolder, ChevronRight as LChevronRight, Save as LSave, Printer as LPrinter,
 } from 'lucide-react'
 
 // Ikony Lucide z domyślnym rozmiarem 22, ukryte dla czytników ekranu (props nadpisują).
@@ -31,3 +31,4 @@ export const FileSpreadsheet = wrap(LFileSpreadsheet)
 export const Folder = wrap(LFolder)
 export const ChevronRight = wrap(LChevronRight)
 export const Save = wrap(LSave)
+export const Printer = wrap(LPrinter)

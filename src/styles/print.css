@@ -5,7 +5,8 @@
   --m-holes: 18mm;
   --linia-notatek: #b9b4a8;
   position: relative; box-sizing: border-box; width: 148mm; height: 210mm; overflow: hidden;
-  background: var(--papier); color: var(--tekst);
+  --card-bg: var(--papier);
+  background: var(--card-bg); color: var(--tekst);
   font-family: var(--font-tekst); font-size: calc(10.5pt * var(--print-scale, 1)); line-height: 1.4;
   overflow-wrap: anywhere;
   print-color-adjust: exact; -webkit-print-color-adjust: exact;
@@ -48,7 +49,6 @@
 }
 .card-a5 .card-meta li { display: inline-flex; align-items: center; gap: 1.2mm; }
 
-.card-a5 .card-section { background: var(--papier); }
 .card-a5 .card-h {
   margin: calc(4mm * var(--print-scale, 1)) 0 1.5mm; font-family: var(--font-tytul); font-style: italic; font-weight: 400;
   font-size: calc(14pt * var(--print-scale, 1)); line-height: 1.2; color: var(--granat);
@@ -80,6 +80,7 @@
 
 .card-a5 .card-history { text-align: center; }
 .card-a5.back .card-steps-back + .card-history { text-align: left; }
+.card-a5 .card-story.clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden; }
 .card-a5 .card-story { margin: 0; font-style: italic; font-size: 10pt; line-height: 1.5; color: var(--tekst); }
 
 /* Pieczątka: pierścień w gradiencie palety (conic), w środku nazwa rozdziału i numer. */
@@ -88,7 +89,7 @@
   background: conic-gradient(from 200deg, var(--lawenda), var(--blekit), var(--piasek), var(--szafran), var(--lawenda));
 }
 .card-a5 .seal-inner {
-  width: 100%; height: 100%; border-radius: 50%; background: var(--papier);
+  width: 100%; height: 100%; border-radius: 50%; background: var(--card-bg);
   display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 4mm;
 }
 .card-a5 .seal-name {
@@ -105,13 +106,6 @@
 .card-a5 .notes-block .card-h { margin-top: 2mm; flex: none; }
 .card-a5 .notes-field { flex: none; display: flex; align-items: flex-end; gap: 2mm; height: 9mm; font-size: 9.5pt; color: var(--szary); }
 .card-a5 .notes-field i { flex: 1; height: 0; border-bottom: 0.3mm dashed var(--linia-notatek); margin-bottom: 1.6mm; }
-/* Linie przerywane: pełne poziome linie co 9 mm przykryte pionowymi paskami koloru papieru (stąd kreski). */
-.card-a5 .notes-lines {
-  flex: 1 1 0; min-height: 0;
-  background:
-    repeating-linear-gradient(to right, transparent 0 2mm, var(--papier) 2mm 3mm),
-    repeating-linear-gradient(to bottom, transparent 0 8.7mm, var(--linia-notatek) 8.7mm 9mm);
-}
 
 /* --- Okładka, spis treści, przekładki, pusta kartka --- */
 .card-a5 .write-lines { display: flex; flex-direction: column; }
@@ -132,7 +126,7 @@
 .card-a5 .cover-band { width: 100%; height: 14mm; margin: 12mm 0 8mm; border-radius: 1.5mm; background: linear-gradient(90deg, var(--lawenda), var(--blekit), var(--piasek), var(--szafran)); }
 .card-a5 .cover-year { margin: 0; font-family: var(--font-tytul); font-size: 16pt; letter-spacing: 0.2em; color: var(--granat); }
 .card-a5 .cover-back { justify-content: center; align-items: center; }
-.card-a5 .cover-dedication { margin: 0; max-width: 100mm; text-align: center; font-style: italic; font-size: 13pt; line-height: 1.6; white-space: pre-line; color: var(--tekst); }
+.card-a5 .cover-dedication { margin: 0; max-width: 100mm; max-height: 170mm; overflow: hidden; text-align: center; font-style: italic; font-size: 13pt; line-height: 1.6; white-space: pre-line; color: var(--tekst); }
 .card-a5 .cover-dla { align-self: flex-start; margin: 0 0 4mm; font-size: 26pt; font-style: italic; font-weight: 400; color: var(--granat); }
 .card-a5 .cover-back:has(.cover-dla) { justify-content: flex-start; align-items: stretch; padding-top: 20mm; }
 
@@ -148,3 +142,22 @@
 .card-a5 .divider-content { justify-content: center; align-items: center; text-align: center; }
 .card-a5 .divider-title { margin: 6mm 0 0; font-size: 40pt; font-weight: 600; line-height: 1.1; color: var(--granat); }
 .card-a5 .divider-content .seal { margin: 0 auto; }
+
+/* --- Druk: tylko obszar arkuszy, na białym tle --- */
+@page { size: A4 landscape; margin: 0; }
+@media print {
+  html, body { background: #fff !important; margin: 0; padding: 0; }
+  .card-a5 { --card-bg: #fff; }
+  .topbar, .toast, .saving-toast, .app > .error { display: none !important; }
+  .app { max-width: none; margin: 0; min-height: 0; background: none; }
+  main { padding: 0; }
+  .binder-screen { padding: 0; }
+  .binder-screen > *:not(.binder-preview) { display: none !important; }
+  .binder-preview .print-area { display: block; }
+  .sheet-group { display: block; }
+  .page-wrap { break-after: page; page-break-after: always; }
+  .page-wrap:last-child { break-after: auto; page-break-after: auto; }
+  .sheet-caption { display: none; }
+  .sheet-a4 { zoom: 1; box-shadow: none; break-inside: avoid; }
+  body.print-fronts .page-wrap.back, body.print-backs .page-wrap.front { display: none !important; }
+}

@@ -1,0 +1,285 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { backend } from '../backend/index.js'
+import { buildCards, buildToc, imposeSheets, paginateToc, selectForPrint } from '../lib/print.js'
+import { displayName } from '../lib/recipe.js'
+import { useBackOverflow, useFitCards } from '../hooks/useFitCards.js'
+import SheetA4 from './print/SheetA4.jsx'
+import RecipeCardFront from './print/RecipeCardFront.jsx'
+import RecipeCardBack from './print/RecipeCardBack.jsx'
+import { Printer, Check } from './Icon.jsx'
+
+const SHEET_PX = 297 * (96 / 25.4) // szerokość arkusza A4 poziomo w px (CSS)
+const DEDICATION_KEY = 'kk.dedication'
+const DEDICATION_MAX = 300
+
+const plural = (n, one, few, many) =>
+  n === 1 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many
+
+// Domyślne przełączniki zależne od trybu.
+const DEFAULTS = {
+  all: { cover: true, toc: true, dividers: true, blanks: 2 },
+  new: { cover: false, toc: true, dividers: false, blanks: 0 },
+  selected: { cover: false, toc: false, dividers: false, blanks: 0 },
+}
+
+const loadDedication = () => {
+  try { return (localStorage.getItem(DEDICATION_KEY) || '').slice(0, DEDICATION_MAX) } catch { return '' }
+}
+
+// Czeka, aż wszystkie zdjęcia w obszarze druku się wczytają (albo zgłoszą błąd), maks. `ms`.
+function waitForImages(root, ms = 15000) {
+  const start = Date.now()
+  return new Promise((resolve) => {
+    const tick = () => {
+      const pending =
+        root.querySelectorAll('.photo-loading').length + [...root.querySelectorAll('img')].filter((i) => !i.complete).length
+      if (!pending || Date.now() - start > ms) return resolve()
+      setTimeout(tick, 150)
+    }
+    tick()
+  })
+}
+
+export default function BinderScreen({ recipes, onRefresh }) {
+  const [mode, setMode] = useState('all')
+  const [includeDrafts, setIncludeDrafts] = useState(false)
+  const [selectedIds, setSelectedIds] = useState([])
+  const [opts, setOpts] = useState(DEFAULTS.all)
+  const [dedication, setDedication] = useState(loadDedication)
+  const [failed, setFailed] = useState(() => new Set())
+  const [preparing, setPreparing] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [note, setNote] = useState('')
+  const [zoom, setZoom] = useState(0.35)
+  const areaWrap = useRef(null)
+  const area = useRef(null)
+  const probe = useRef(null)
+
+  const changeMode = (m) => {
+    setMode(m)
+    setOpts(DEFAULTS[m])
+  }
+  const setOpt = (k, v) => setOpts((o) => ({ ...o, [k]: v }))
+
+  useEffect(() => {
+    try { localStorage.setItem(DEDICATION_KEY, dedication) } catch { /* pamięć niedostępna */ }
+  }, [dedication])
+
+  // Podgląd: arkusze skalowane do szerokości ekranu (zoom na .sheet-a4, w druku 1:1).
+  useEffect(() => {
+    const el = areaWrap.current
+    if (!el) return
+    const update = () => setZoom(Math.min(1, Math.max(0.2, el.clientWidth / SHEET_PX)))
+    update()
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
+  const printable = useMemo(() => selectForPrint(recipes, { mode: 'all', includeDrafts }), [recipes, includeDrafts])
+  const selected = useMemo(
+    () => selectForPrint(recipes, { mode, selectedIds, includeDrafts }),
+    [recipes, mode, selectedIds, includeDrafts],
+  )
+  const tocPages = useMemo(() => paginateToc(buildToc(selected)), [selected])
+  const cards = useMemo(
+    () =>
+      selected.length === 0
+        ? []
+        : buildCards(selected, { cover: opts.cover, toc: opts.toc, dividers: opts.dividers, blanks: opts.blanks, tocPages: tocPages.length }),
+    [selected, opts, tocPages],
+  )
+  const sheets = useMemo(() => imposeSheets(cards), [cards])
+
+  const fits = useFitCards(cards, probe)
+  const failedKey = [...failed].sort().join(',')
+  const clamped = useBackOverflow(cards, fits, probe, failedKey)
+  const fitsReady = selected.every((r) => fits[r.id])
+
+  const warnings = [
+    ...selected.filter((r) => fits[r.id]?.moveStepsToBack).map((r) => `„${displayName(r)}” – przygotowanie przeniesione na tył kartki`),
+    ...selected.filter((r) => clamped.has(r.id)).map((r) => `„${displayName(r)}” – historia na tyle kartki została skrócona`),
+  ]
+
+  const ctx = {
+    tocPages,
+    dedication,
+    year: new Date().getFullYear(),
+    fits,
+    clamped,
+    failed,
+    onPhotoFail: (id) => setFailed((s) => (s.has(id) ? s : new Set(s).add(id))),
+  }
+
+  async function doPrint(bodyClass) {
+    if (!area.current) return
+    setPreparing(true)
+    await waitForImages(area.current)
+    setPreparing(false)
+    if (bodyClass) {
+      document.body.classList.add(bodyClass)
+      window.addEventListener('afterprint', () => document.body.classList.remove(bodyClass), { once: true })
+    }
+    window.print()
+  }
+
+  async function markPrinted() {
+    const n = selected.length
+    if (!n || !confirm(`Oznaczyć ${n} ${plural(n, 'przepis', 'przepisy', 'przepisów')} jako wydrukowane?`)) return
+    setBusy(true)
+    setNote('')
+    try {
+      await backend.markPrinted(selected.map((r) => r.id), new Date().toISOString())
+      await onRefresh()
+      setNote(`Oznaczono ${n} ${plural(n, 'przepis', 'przepisy', 'przepisów')} jako wydrukowane.`)
+    } catch (e) {
+      setNote(`Nie udało się oznaczyć: ${e.message}`)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const toggleSelected = (id) =>
+    setSelectedIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]))
+
+  const n = selected.length
+  const m = sheets.length
+  const empty = n === 0
+  const canPrint = !empty && !preparing && fitsReady
+
+  let lastChapter = null
+
+  return (
+    <div className="binder-screen">
+      <h1 className="binder-title title">Segregator</h1>
+      <p className="muted binder-lead">Wydrukuj przepisy jako kartki A5 do segregatora (2 kartki na arkuszu A4).</p>
+
+      <section className="binder-card">
+        <fieldset className="binder-mode">
+          <legend>Co drukować</legend>
+          {[['all', 'Wszystko'], ['new', 'Tylko nowe'], ['selected', 'Wybrane']].map(([v, label]) => (
+            <label key={v} className="binder-choice">
+              <input type="radio" name="mode" checked={mode === v} onChange={() => changeMode(v)} /> {label}
+            </label>
+          ))}
+        </fieldset>
+        <label className="binder-choice">
+          <input type="checkbox" checked={includeDrafts} onChange={(e) => setIncludeDrafts(e.target.checked)} /> Także szkice
+        </label>
+
+        {mode === 'selected' && (
+          <div className="binder-pick">
+            <div className="binder-pick-bar">
+              <button type="button" className="secondary" onClick={() => setSelectedIds(printable.map((r) => r.id))}>Zaznacz wszystkie</button>
+              <button type="button" className="secondary" onClick={() => setSelectedIds([])}>Odznacz</button>
+            </div>
+            {printable.length === 0 && <p className="muted">Brak przepisów do wydruku.</p>}
+            {printable.map((r) => {
+              const ch = r.recipeCategory || ''
+              const head = ch !== lastChapter
+              lastChapter = ch
+              return (
+                <div key={r.id}>
+                  {head && <h3 className="binder-chapter">{ch || 'Bez kategorii'}</h3>}
+                  <label className="binder-choice">
+                    <input type="checkbox" checked={selectedIds.includes(r.id)} onChange={() => toggleSelected(r.id)} /> {displayName(r)}
+                  </label>
+                </div>
+              )
+            })}
+          </div>
+        )}
+
+        <div className="binder-toggles">
+          <label className="binder-choice"><input type="checkbox" checked={opts.cover} onChange={(e) => setOpt('cover', e.target.checked)} /> Okładka</label>
+          <label className="binder-choice"><input type="checkbox" checked={opts.toc} onChange={(e) => setOpt('toc', e.target.checked)} /> Spis treści</label>
+          <label className="binder-choice"><input type="checkbox" checked={opts.dividers} onChange={(e) => setOpt('dividers', e.target.checked)} /> Przekładki</label>
+        </div>
+
+        <label className="binder-field">
+          <span>Puste kartki na nowe przepisy (0–20)</span>
+          <input
+            type="number" inputMode="numeric" min={0} max={20} value={opts.blanks}
+            onChange={(e) => setOpt('blanks', Math.min(20, Math.max(0, parseInt(e.target.value, 10) || 0)))}
+          />
+        </label>
+
+        {opts.cover && (
+          <label className="binder-field">
+            <span>Dedykacja na odwrocie okładki</span>
+            <textarea
+              rows={3} maxLength={DEDICATION_MAX} value={dedication}
+              onChange={(e) => setDedication(e.target.value.slice(0, DEDICATION_MAX))}
+              placeholder="Np. Dla Ani, z miłością – babcia"
+            />
+            <small className="muted">{dedication.length}/{DEDICATION_MAX}</small>
+          </label>
+        )}
+      </section>
+
+      <p className="binder-summary" aria-live="polite">
+        {n} {plural(n, 'przepis', 'przepisy', 'przepisów')} · {m} {plural(m, 'arkusz', 'arkusze', 'arkuszy')} A4 ({2 * m} {plural(2 * m, 'strona', 'strony', 'stron')})
+      </p>
+
+      {empty && (
+        <p className="binder-empty">
+          {mode === 'new'
+            ? 'Wszystko jest już wydrukowane – nie ma nowych przepisów.'
+            : mode === 'selected'
+              ? 'Zaznacz przepisy, które chcesz wydrukować.'
+              : 'Nie ma jeszcze przepisów gotowych do książki. Zmień status przepisu na „gotowy” albo zaznacz „Także szkice”.'}
+        </p>
+      )}
+
+      {warnings.length > 0 && (
+        <div className="binder-warn" role="status">
+          <strong>Te przepisy są bardzo długie – warto je skrócić:</strong>
+          <ul>{warnings.map((w) => <li key={w}>{w}</li>)}</ul>
+        </div>
+      )}
+
+      <div className="binder-actions">
+        <button type="button" onClick={() => doPrint('')} disabled={!canPrint}><Printer size={20} /> Drukuj / zapisz PDF</button>
+        <button type="button" className="secondary" onClick={() => doPrint('print-fronts')} disabled={!canPrint}>Drukuj przody</button>
+        <button type="button" className="secondary" onClick={() => doPrint('print-backs')} disabled={!canPrint}>Drukuj tyły</button>
+        <button type="button" className="secondary" onClick={markPrinted} disabled={empty || busy}><Check size={20} /> Oznacz jako wydrukowane</button>
+      </div>
+      {preparing && <p className="binder-status" role="status">Przygotowuję zdjęcia…</p>}
+      {note && <p className="binder-status" role="status">{note}</p>}
+
+      <div className="binder-help">
+        <strong>Jak drukować</strong>
+        <p>Drukuj dwustronnie, obracanie po krótszej krawędzi. Najpierw wydrukuj 1 arkusz na próbę. Bez druku dwustronnego: Drukuj przody → odwróć stos → Drukuj tyły.</p>
+      </div>
+
+      <div className="binder-preview" ref={areaWrap}>
+        <div className="print-area" ref={area} style={{ '--pz': zoom }}>
+          {sheets.map((s, i) => (
+            <div key={i} className="sheet-group">
+              <div className="page-wrap front">
+                <p className="sheet-caption">Arkusz {i + 1} – przody</p>
+                <SheetA4 cards={s.front} side="front" ctx={ctx} />
+              </div>
+              <div className="page-wrap back">
+                <p className="sheet-caption">Arkusz {i + 1} – tyły</p>
+                <SheetA4 cards={s.back} side="back" ctx={ctx} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Ukryta sonda do pomiaru dopasowania kartek (rozmiar 1:1, poza ekranem) */}
+      <div className="fit-probe" ref={probe} aria-hidden="true">
+        {selected.map((r) => (
+          <div key={r.id}>
+            <div data-probe-front={r.id}><RecipeCardFront recipe={r} scale={1} stepsOnBack={false} /></div>
+            <div data-probe-back={r.id}>
+              <RecipeCardBack recipe={r} stepsOnBack={Boolean(fits[r.id]?.moveStepsToBack)} photoFailed={failed.has(r.id)} measureOnly />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}

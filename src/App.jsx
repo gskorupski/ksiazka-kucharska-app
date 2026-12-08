@@ -2,9 +2,10 @@ import { useEffect, useMemo, useState } from 'react'
 import { backend, canUseGoogle, isDemo } from './backend/index.js'
 import { DEFAULT_AUTHORS, assignPosition } from './lib/recipe.js'
 import RecipeList from './components/RecipeList.jsx'
-import { Menu, FileSpreadsheet, Folder, RefreshCw, LogOut } from './components/Icon.jsx'
+import { Menu, FileSpreadsheet, Folder, RefreshCw, LogOut, Printer } from './components/Icon.jsx'
 import RecipeView from './components/RecipeView.jsx'
 import RecipeWizard from './components/RecipeWizard.jsx'
+import BinderScreen from './components/BinderScreen.jsx'
 
 // Proste trasy w adresie (#/…), żeby działał przycisk „wstecz” na telefonie.
 function useRoute() {
@@ -155,6 +156,8 @@ export default function App() {
   let isList = false
   if (route.page === 'nowy') {
     screen = <RecipeWizard key="new" authors={authors} saving={saving} onSave={save} onCancel={() => history.back()} />
+  } else if (route.page === 'segregator') {
+    screen = <BinderScreen recipes={recipes} onRefresh={refresh} />
   } else if (route.page === 'edytuj' && current) {
     screen = <RecipeWizard key={current.id + current.updatedAt} recipe={current} authors={authors} saving={saving} onSave={save} onCancel={() => history.back()} />
   } else if (route.page === 'przepis' && current) {
@@ -174,6 +177,7 @@ export default function App() {
             <p className="muted small">Zalogowano: {session.user}{isDemo && ' · tryb demo'}</p>
             {session.sheetUrl && <a href={session.sheetUrl} target="_blank" rel="noreferrer"><FileSpreadsheet size={20} /> Arkusz z przepisami</a>}
             {session.folderUrl && <a href={session.folderUrl} target="_blank" rel="noreferrer"><Folder size={20} /> Folder na Dysku</a>}
+            <a href="#/segregator" onClick={(e) => (e.currentTarget.closest('details').open = false)}><Printer size={20} /> Segregator</a>
             <button className="ghost" onClick={refresh}><RefreshCw size={20} /> Odśwież</button>
             {!isDemo && <button className="ghost" onClick={logout}><LogOut size={20} /> Wyloguj</button>}
           </div>
