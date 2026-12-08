@@ -78,6 +78,10 @@ export async function update(recipe, previousUpdatedAt) {
   if (cur.updatedAt !== previousUpdatedAt) throw new Error('Ktoś inny zmienił ten przepis w międzyczasie.')
   write(all.map((r) => (r.id === recipe.id ? recipe : r)))
 }
+export async function markPrinted(ids, printedAt) {
+  const set = new Set(ids)
+  write(read().map((r) => (set.has(r.id) ? { ...r, printedAt } : r)))
+}
 export async function remove(id) {
   write(read().filter((r) => r.id !== id))
 }
