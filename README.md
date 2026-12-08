@@ -30,10 +30,13 @@ Ekran **Segregator** (menu → Segregator) przygotowuje kartki A5 (148 × 210 mm
 1. Wybierz, co drukować: **Wszystko**, **Tylko nowe** albo **Wybrane**; dodaj okładkę, spis treści, przekładki
    i puste kartki na nowe przepisy.
 2. Kliknij **Drukuj / zapisz PDF**. W oknie druku wybierz papier **A4 poziomo**, brak marginesów (lub „domyślne”),
-   kolory i tła włączone oraz **druk dwustronny, obracanie po krótszej krawędzi**.
+   kolory i tła włączone oraz **druk dwustronny, obracanie po krótszej krawędzi**. Zalecana przeglądarka: **Chrome**,
+   skala **100%** (bez „dopasuj do strony”), żeby kartki miały dokładnie 148 × 210 mm.
 3. **Najpierw wydrukuj 1 arkusz na próbę** (zakres stron 1–2) i sprawdź, czy tył pasuje do przodu.
 4. Przetnij arkusze wzdłuż przerywanej linii. Dziurkacz przykładaj po stronie **szerszego marginesu**
    (18 mm: lewa strona przodu, prawa strona tyłu).
+   Kolorowa zakładka przy krawędzi kartki może być częściowo obcięta przez drukarkę (margines, którego drukarka
+   nie zadrukowuje) – to normalne.
 
 Drukarka bez druku dwustronnego: **Drukuj przody** → odwróć stos (obracając po krótszej krawędzi) → **Drukuj tyły**.
 

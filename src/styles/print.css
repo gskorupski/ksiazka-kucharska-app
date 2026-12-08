@@ -143,17 +143,19 @@
 .card-a5 .divider-title { margin: 6mm 0 0; font-size: 40pt; font-weight: 600; line-height: 1.1; color: var(--granat); }
 .card-a5 .divider-content .seal { margin: 0 auto; }
 
-/* --- Druk: tylko obszar arkuszy, na białym tle --- */
-@page { size: A4 landscape; margin: 0; }
+/* --- Druk: tylko obszar arkuszy, na białym tle ---
+   Wszystko dotyczy wyłącznie ekranu Segregatora (body:has(.binder-screen)) i nazwanej strony „binder”;
+   inne ekrany drukują się normalnie (domyślna strona, z paskiem i marginesami przeglądarki). */
+@page binder { size: A4 landscape; margin: 0; }
 @media print {
-  html, body { background: #fff !important; margin: 0; padding: 0; }
+  body:has(.binder-screen), html:has(.binder-screen) { background: #fff !important; margin: 0; padding: 0; }
   .card-a5 { --card-bg: #fff; }
-  .topbar, .toast, .saving-toast, .app > .error { display: none !important; }
-  .app { max-width: none; margin: 0; min-height: 0; background: none; }
-  main { padding: 0; }
+  body:has(.binder-screen) :is(.topbar, .toast, .saving-toast, .app > .error) { display: none !important; }
+  body:has(.binder-screen) .app { max-width: none; margin: 0; min-height: 0; background: none; }
+  body:has(.binder-screen) main { padding: 0; }
   .binder-screen { padding: 0; }
   .binder-screen > *:not(.binder-preview) { display: none !important; }
-  .binder-preview .print-area { display: block; }
+  .binder-preview .print-area { display: block; page: binder; }
   .sheet-group { display: block; }
   /* Każda strona zaczyna się od nowej kartki papieru; pierwsza strona obszaru – bez pustej kartki przed nią. */
   .page-wrap { break-before: page; page-break-before: always; }
