@@ -5,6 +5,7 @@ import RecipeList from './components/RecipeList.jsx'
 import { Menu, FileSpreadsheet, Folder, RefreshCw, LogOut, Printer } from './components/Icon.jsx'
 import RecipeView from './components/RecipeView.jsx'
 import RecipeWizard from './components/RecipeWizard.jsx'
+import CookingMode from './components/CookingMode.jsx'
 import BinderScreen from './components/BinderScreen.jsx'
 
 // Proste trasy w adresie (#/…), żeby działał przycisk „wstecz” na telefonie.
@@ -55,6 +56,11 @@ export default function App() {
   useEffect(() => {
     if (isDemo) connect()
   }, [])
+
+  // Nieistniejący przepis w trybie gotowania → lista.
+  useEffect(() => {
+    if (session && route.page === 'gotuj' && !recipes.some((r) => r.id === route.id)) go('#/')
+  }, [session, route.page, route.id, recipes])
 
   async function refresh() {
     setError('')
@@ -161,10 +167,14 @@ export default function App() {
   } else if (route.page === 'edytuj' && current) {
     screen = <RecipeWizard key={current.id + current.updatedAt} recipe={current} authors={authors} saving={saving} onSave={save} onCancel={() => history.back()} />
   } else if (route.page === 'przepis' && current) {
-    screen = <RecipeView recipe={current} onBack={() => go('#/')} onEdit={() => go(`#/edytuj/${current.id}`)} onDelete={() => remove(current)} />
+    screen = <RecipeView recipe={current} onBack={() => go('#/')} onCook={() => go(`#/gotuj/${current.id}`)} onEdit={() => go(`#/edytuj/${current.id}`)} onDelete={() => remove(current)} />
   } else {
     isList = true
     screen = <RecipeList recipes={recipes} authors={authors} onOpen={(id) => go(`#/przepis/${id}`)} onAdd={() => go('#/nowy')} />
+  }
+
+  if (route.page === 'gotuj' && current) {
+    return <CookingMode key={current.id} recipe={current} onExit={() => go(`#/przepis/${current.id}`)} />
   }
 
   return (

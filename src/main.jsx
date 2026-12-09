@@ -14,6 +14,7 @@ import './styles/list.css'
 import './styles/sheet.css'
 import './styles/wizard.css'
 import './styles/binder.css'
+import './styles/cooking.css'
 import './styles/print.css'
 
 createRoot(document.getElementById('root')).render(
