@@ -1,6 +1,6 @@
 # Rodzinna książka kucharska – plan
 
-> Status: **plan zaakceptowany, etap 2 („Zeszyt babci”) gotowy, czeka na scalenie**. Zmiany w kodzie robimy dopiero po akceptacji kolejnych etapów,
+> Status: **plan zaakceptowany, etap 4 („Wygoda”) gotowy, czeka na scalenie**. Zmiany w kodzie robimy dopiero po akceptacji kolejnych etapów,
 > a do `main` trafiają przez pull request.
 
 ## Decyzje
@@ -129,13 +129,20 @@ Zapis pojedynczych wierszy (a nie całego arkusza), żeby kilka osób mogło pra
 - **Segregator / książka na kółkach (rekomendacja)** – nowe strony drukujemy i dokładamy, numeracja leci dalej.
 - **Oprawiona książka z pustymi stronami** – nowe przepisy dopisuje się ręcznie, po latach „tom 2”.
 
+## Decyzje etapu 4 („Wygoda”)
+
+- **Tryb gotowania:** osobna trasa `#/gotuj/:id`, jeden krok na ekran (tekst ≥ 22 px, A−/A+ w `localStorage` `kk.cookFont`), przesuwanie palcem, Wake Lock tam, gdzie jest (bez niego informacja, nie błąd).
+- **Minutniki:** czas rozpoznawany w tekście kroku (zakres → krótszy czas), oparte na znacznikach czasu, działają przy otwartej aplikacji; bez powiadomień push i bez serwera.
+- **Porcje:** przeliczanie tylko w widoku (dane w arkuszu bez zmian); odmieniane popularne miary, pozostałe słowa bez zmian; przepis bez porcji – mnożnik × 1/2/3.
+- **Kopia zapasowa:** menu → CSV (`;`, BOM, kolumny jak w arkuszu) + JSON; zdjęcia zostają na Dysku.
+
 ## Etapy
 
 1. **Zbieranie** – lista z filtrami, kreator dodawania (zdjęcie oryginału → odczyt Cloud Vision i przypisanie linii
    → szczegóły → zdjęcie potrawy), zdjęcia na Dysku, statusy, praca kilku osób naraz, PWA, tryb demo.
 2. **Wygląd** – kolory, czcionki, kartka przepisu i ekrany (ew. z projektem koleżanki).
 3. **Segregator** – *gotowy, czeka na scalenie*: kartki A5 przód/tył (2 na arkuszu A4), okładka, spis treści, przekładki, puste kartki, druk / PDF, „Tylko nowe” (`printedAt`). Instrukcja: README, zrzuty: `docs/zrzuty/etap-3/`.
-4. **Wygoda** – tryb gotowania, ewentualnie AI do porządkowania przepisów.
+4. **Wygoda** – *gotowy, czeka na scalenie*: tryb gotowania (`#/gotuj/:id`), minutniki, porcje z odmianą miar, kopia CSV/JSON. Zrzuty: `docs/zrzuty/etap-4/`. Dalej (opcjonalnie): AI do porządkowania przepisów.
 
 Każdy etap: plan → akceptacja → realizacja → przegląd.
 

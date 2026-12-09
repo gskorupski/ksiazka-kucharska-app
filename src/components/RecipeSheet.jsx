@@ -3,15 +3,24 @@ import { displayName, formatChapterLabel, ids, lines } from '../lib/recipe.js'
 import { splitTitle, toggleChecked } from '../lib/checklist.js'
 import { categoryColor } from '../lib/theme.js'
 import { Check, Clock, Users } from './Icon.jsx'
+import { parseServings, scaleIngredient } from '../lib/scale.js'
+import ServingsControl from './ServingsControl.jsx'
 import Photo, { Lightbox } from './Photo.jsx'
 
 // Kartka przepisu w stylu „Zeszytu babci”. variant="print" – bez elementów interaktywnych.
 export default function RecipeSheet({ recipe, variant = 'screen', checkable = false }) {
   const [checked, setChecked] = useState(() => new Set())
   const [preview, setPreview] = useState(null)
+  const base = parseServings(recipe.recipeYield)
+  // Porcje (lub mnożnik bez porcji) – tylko widok; dane przepisu się nie zmieniają.
+  const [scale, setScale] = useState({ key: null, value: null })
+  const scaleKey = `${recipe.id ?? ''}|${recipe.recipeYield ?? ''}`
+  const servings = scale.key === scaleKey ? scale.value : (base ?? 1)
   const print = variant === 'print'
   const interactive = !print
   const canCheck = checkable && interactive
+  const showScale = canCheck
+  const factor = showScale ? (base ? servings / base : servings) : 1
 
   const [first, second] = splitTitle(displayName(recipe))
   const chapter = formatChapterLabel(recipe)
@@ -56,7 +65,14 @@ export default function RecipeSheet({ recipe, variant = 'screen', checkable = fa
       <div className="sheet-body paper-plain">
         {ingredients.length > 0 && (
           <section>
-            <h3 className="sheet-h">Składniki</h3>
+            {showScale ? (
+              <div className="sheet-h-row">
+                <h3 className="sheet-h">Składniki</h3>
+                <ServingsControl base={base} value={servings} onChange={(value) => setScale({ key: scaleKey, value })} />
+              </div>
+            ) : (
+              <h3 className="sheet-h">Składniki</h3>
+            )}
             {canCheck ? (
               <ul className="ingredients checklist">
                 {ingredients.map((text, i) => {
@@ -71,7 +87,7 @@ export default function RecipeSheet({ recipe, variant = 'screen', checkable = fa
                         onClick={() => setChecked((c) => toggleChecked(c, i))}
                       >
                         <span className="check-box">{on && <Check size={16} strokeWidth={3} />}</span>
-                        <span className="check-label">{text}</span>
+                        <span className="check-label">{scaleIngredient(text, factor)}</span>
                       </button>
                     </li>
                   )

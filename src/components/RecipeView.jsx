@@ -1,16 +1,20 @@
-import { statusLabel } from '../lib/recipe.js'
-import { ChevronLeft, Pencil, Trash2 } from './Icon.jsx'
+import { lines, statusLabel } from '../lib/recipe.js'
+import { ChefHat, ChevronLeft, Pencil, Trash2 } from './Icon.jsx'
 import RecipeSheet from './RecipeSheet.jsx'
 
 const date = (iso) => (iso ? new Date(iso).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' }) : '')
 
-export default function RecipeView({ recipe, onBack, onEdit, onDelete }) {
+export default function RecipeView({ recipe, onBack, onCook, onEdit, onDelete }) {
   return (
     <article className="recipe">
       <div className="recipe-top">
         <button className="ghost" onClick={onBack}><ChevronLeft /> Lista</button>
         <span className={`badge status-${recipe.status}`}>{statusLabel(recipe.status)}</span>
       </div>
+
+      {(lines(recipe.recipeIngredient).length > 0 || lines(recipe.recipeInstructions).length > 0) && (
+        <button type="button" className="cook-start" onClick={onCook}><ChefHat size={24} /> Gotuj</button>
+      )}
 
       <RecipeSheet recipe={recipe} variant="screen" checkable />
 

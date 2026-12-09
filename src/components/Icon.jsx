@@ -1,8 +1,9 @@
 import {
-  Search as LSearch, Plus as LPlus, Camera as LCamera, ChevronLeft as LChevronLeft, Menu as LMenu,
+  Search as LSearch, Plus as LPlus, Minus as LMinus, Camera as LCamera, ChevronLeft as LChevronLeft, Menu as LMenu,
   Clock as LClock, Users as LUsers, Heart as LHeart, Pencil as LPencil, Trash2 as LTrash2,
   Check as LCheck, Sparkles as LSparkles, X as LX, RefreshCw as LRefreshCw, LogOut as LLogOut,
-  FileSpreadsheet as LFileSpreadsheet, Folder as LFolder, ChevronRight as LChevronRight, Save as LSave, Printer as LPrinter,
+  FileSpreadsheet as LFileSpreadsheet, Folder as LFolder, ChevronRight as LChevronRight, Save as LSave, Printer as LPrinter, ChefHat as LChefHat, ListChecks as LListChecks,
+  Download as LDownload, Play as LPlay, Pause as LPause, Timer as LTimer,
 } from 'lucide-react'
 
 // Ikony Lucide z domyślnym rozmiarem 22, ukryte dla czytników ekranu (props nadpisują).
@@ -14,6 +15,7 @@ const wrap = (Cmp) => {
 
 export const Search = wrap(LSearch)
 export const Plus = wrap(LPlus)
+export const Minus = wrap(LMinus)
 export const Camera = wrap(LCamera)
 export const ChevronLeft = wrap(LChevronLeft)
 export const Menu = wrap(LMenu)
@@ -32,3 +34,9 @@ export const Folder = wrap(LFolder)
 export const ChevronRight = wrap(LChevronRight)
 export const Save = wrap(LSave)
 export const Printer = wrap(LPrinter)
+export const ChefHat = wrap(LChefHat)
+export const ListChecks = wrap(LListChecks)
+export const Play = wrap(LPlay)
+export const Pause = wrap(LPause)
+export const Timer = wrap(LTimer)
+export const Download = wrap(LDownload)

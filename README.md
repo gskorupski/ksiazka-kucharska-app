@@ -46,6 +46,26 @@ z komputera lub zapisać PDF.
 Po wydruku kliknij **Oznacz jako wydrukowane**. Gdy później dodasz przepisy, wybierz **Tylko nowe** – wydrukujesz
 tylko nowe i zmienione kartki (spis treści jest zawsze z całego segregatora, więc wydrukuj go ponownie).
 
+## Gotowanie z telefonu
+
+Na ekranie przepisu przycisk **Gotuj** otwiera tryb gotowania: jeden krok na ekranie, duży tekst.
+
+- **Kroki:** przyciski Dalej / Wstecz, przesunięcie palcem w bok albo strzałki na klawiaturze. **A− / A+** zmieniają
+  wielkość tekstu (aplikacja pamięta wybór).
+- **Składniki i porcje:** przycisk „Składniki” otwiera listę z odhaczaniem. Liczbę porcji można zmienić także
+  na ekranie przepisu – ilości przeliczają się na bieżąco, a zapisany przepis się nie zmienia. Odmieniane są
+  popularne miary (szklanka, łyżka, łyżeczka…), inne słowa zostają bez zmian. Przepis bez porcji ma mnożnik × 1 / × 2 / × 3.
+- **Minutniki:** jeśli krok zawiera czas („gotować 15 minut”), pojawia się przycisk z minutnikiem (kilka czasów =
+  kilka przycisków). Minutniki działają przy otwartej aplikacji; po upływie czasu pojawia się komunikat i dźwięk.
+- **Ekran nie gaśnie** w czasie gotowania na nowszych telefonach; na starszych aplikacja pokazuje o tym informację.
+
+## Kopia zapasowa
+
+Menu → **Pobierz kopię przepisów** zapisuje dwa pliki: `kopia-przepisow-RRRR-MM-DD.csv` (do Excela i Arkuszy Google,
+separator `;`, polskie znaki) oraz `.json` (pełne dane). Zdjęcia zostają na Dysku Google. PDF całego segregatora
+przygotujesz w ekranie **Segregator**. Przeglądarka może zapytać o zgodę na pobranie 2 plików naraz – trzeba
+ją wyrazić, inaczej zapisze się tylko pierwszy plik.
+
 ## Konfiguracja Google Cloud (jednorazowo)
 
 1. Wejdź na https://console.cloud.google.com/ i utwórz projekt, np. `ksiazka-kucharska`.
@@ -107,6 +127,7 @@ npm test                                   # testy jednostkowe (Vitest)
 npm run build && npx vite preview --port 4173 &
 node scripts/e2e-demo.cjs /tmp/e2e         # test e2e w trybie demo (Playwright, iPhone 13); wypisuje OK
 node scripts/e2e-druk.cjs /tmp/e2e3        # test e2e druku (Segregator, PDF A4); wypisuje OK
+node scripts/e2e-wygoda.cjs /tmp/e2e4      # test e2e etapu 4 (porcje, gotowanie, minutniki, kopia); wypisuje OK
 ```
 
 Test e2e zapisuje zrzuty ekranu `e2e-*.png` do podanego katalogu. Wymaga zainstalowanego Playwrighta
@@ -120,7 +141,7 @@ src/
   components/   lista, widok przepisu, kreator dodawania, przypisywanie linii z OCR, zdjęcia
   styles/       tokeny, podstawy, lista, kartka przepisu, kreator (styl „Zeszyt babci”)
   lib/          model przepisu (pola wg schema.org/Recipe), podział tekstu z OCR, zmniejszanie zdjęć
-scripts/        e2e-demo.cjs (test e2e)
+scripts/        testy e2e (demo, druk, wygoda)
 docs/PLAN.md    plan, decyzje, etapy
 ```
 
