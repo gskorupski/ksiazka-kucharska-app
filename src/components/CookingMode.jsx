@@ -6,6 +6,7 @@ import { useWakeLock } from '../hooks/useWakeLock.js'
 import { useTimers } from '../hooks/useTimers.js'
 import { findDurations } from '../lib/timers.js'
 import { playAlarm, unlockAudio } from '../lib/alarm.js'
+import { setNavGuard } from '../lib/navGuard.js'
 import TimerBar from './TimerBar.jsx'
 import ServingsControl from './ServingsControl.jsx'
 import { Check, ChevronLeft, ChevronRight, ListChecks, Play, X } from './Icon.jsx'
@@ -14,6 +15,9 @@ const FONT_SIZES = [22, 26, 30, 36]
 const FONT_KEY = 'kk.cookFont'
 const DEFAULT_FONT = 1
 const SWIPE_MIN = 50
+const ALARM_REPEAT_MS = 3000 // alarm powtarzany, dopóki komunikat „Minął czas” jest otwarty…
+const ALARM_MAX_MS = 120000 // …ale najwyżej 2 minuty
+const LEAVE_MSG = 'Minutniki są włączone. Zakończyć gotowanie?'
 
 function readFont() {
   try {
@@ -125,11 +129,12 @@ export default function CookingMode({ recipe, onExit }) {
   const [fontIdx, setFontIdx] = useState(readFont)
   const [dir, setDir] = useState('next')
   const [noteDismissed, setNoteDismissed] = useState(false)
-  const { supported } = useWakeLock(true)
+  const { supported, failed: wakeFailed } = useWakeLock(true)
   const [alerts, setAlerts] = useState([])
   const alertRef = useRef()
   alertRef.current = (t) => {
     playAlarm()
+    setPanel(false) // komunikat i jego „OK” nie mogą zostać pod panelem składników
     setAlerts((a) => [...a, { id: t.id, label: t.label }])
   }
   const { timers, start, pause, resume, remove } = useTimers(undefined, { onDone: (t) => alertRef.current(t) })
@@ -198,10 +203,38 @@ export default function CookingMode({ recipe, onExit }) {
     setAlerts((a) => a.filter((x) => x.id !== id))
     remove(id)
   }
+  // Minutniki działające lub wstrzymane – ich utrata wymaga potwierdzenia.
+  const pendingTimers = timers.some((t) => !t.done)
+  const leavingRef = useRef(false)
   const exit = () => {
-    if (timers.some((t) => t.running) && !window.confirm('Minutniki są włączone. Zakończyć gotowanie?')) return
+    if (pendingTimers && !window.confirm(LEAVE_MSG)) return
+    leavingRef.current = true // potwierdzone – strażnik nie pyta drugi raz
     onExit()
   }
+
+  // Systemowe „wstecz” (zmiana adresu) też pyta, gdy są minutniki; odmowa zostawia tryb gotowania.
+  const pendingRef = useRef(pendingTimers)
+  pendingRef.current = pendingTimers
+  useEffect(() => setNavGuard((hash) => {
+    if (leavingRef.current || hash === `#/gotuj/${recipe.id}` || !pendingRef.current) return true
+    if (window.confirm(LEAVE_MSG)) {
+      leavingRef.current = true
+      return true
+    }
+    return false
+  }), [recipe.id])
+
+  // Alarm powtarzany co 3 s, dopóki jest nowy komunikat „Minął czas” (maks. 2 min od ostatniego).
+  const lastAlert = alerts.length ? alerts[alerts.length - 1].id : null
+  useEffect(() => {
+    if (lastAlert == null) return undefined
+    const startedAt = Date.now()
+    const h = setInterval(() => {
+      if (Date.now() - startedAt >= ALARM_MAX_MS) clearInterval(h)
+      else playAlarm()
+    }, ALARM_REPEAT_MS)
+    return () => clearInterval(h)
+  }, [lastAlert])
   const durations = finished || !total ? [] : findDurations(steps[step])
 
   const listProps = { ingredients, base, servings, setServings, checked, setChecked }
@@ -223,19 +256,23 @@ export default function CookingMode({ recipe, onExit }) {
         </div>
       </header>
 
-      {!supported && !noteDismissed && (
+      {(!supported || wakeFailed) && !noteDismissed && (
         <p className="cook-note" role="status">
           <span>Ekran może się wygaszać na tym urządzeniu</span>
           <button type="button" className="cook-note-x" aria-label="Zamknij informację" onClick={() => setNoteDismissed(true)}><X size={20} /></button>
         </p>
       )}
 
-      {alerts.map((a) => (
-        <div key={a.id} className="timer-alert" role="alert">
-          <span>Minął czas: {a.label}</span>
-          <button type="button" className="cook-btn" onClick={() => dismissAlert(a.id)}>OK</button>
+      {alerts.length > 0 && (
+        <div className="timer-alerts">
+          {alerts.map((a) => (
+            <div key={a.id} className="timer-alert" role="alert">
+              <span>Minął czas: {a.label}</span>
+              <button type="button" className="cook-btn" onClick={() => dismissAlert(a.id)}>OK</button>
+            </div>
+          ))}
         </div>
-      ))}
+      )}
 
       <TimerBar timers={timers} onPause={pause} onResume={resume} onRemove={dismissAlert} />
 

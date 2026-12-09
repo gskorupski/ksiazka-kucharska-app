@@ -63,7 +63,8 @@ Na ekranie przepisu przycisk **Gotuj** otwiera tryb gotowania: jeden krok na ekr
 
 Menu → **Pobierz kopię przepisów** zapisuje dwa pliki: `kopia-przepisow-RRRR-MM-DD.csv` (do Excela i Arkuszy Google,
 separator `;`, polskie znaki) oraz `.json` (pełne dane). Zdjęcia zostają na Dysku Google. PDF całego segregatora
-przygotujesz w ekranie **Segregator**.
+przygotujesz w ekranie **Segregator**. Przeglądarka może zapytać o zgodę na pobranie 2 plików naraz – trzeba
+ją wyrazić, inaczej zapisze się tylko pierwszy plik.
 
 ## Konfiguracja Google Cloud (jednorazowo)
 
