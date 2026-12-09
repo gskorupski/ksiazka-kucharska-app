@@ -1,15 +1,19 @@
 // Logowanie Google (Google Identity Services, przepływ tokenowy – bez serwera).
 
 const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID
+import { DRIVE_SCOPE, VISION_SCOPE, scopeProblem } from './scopes.js'
+
 const SCOPES = [
   // Pełny Dysk: arkusz i zdjęcia leżą w folderze, którego aplikacja sama nie utworzyła.
-  'https://www.googleapis.com/auth/drive',
+  DRIVE_SCOPE,
   // Odczyt tekstu ze zdjęć (Cloud Vision), rozliczany w projekcie Google Cloud aplikacji.
-  'https://www.googleapis.com/auth/cloud-vision',
+  VISION_SCOPE,
 ].join(' ')
 
 let accessToken = null
 let tokenExpiresAt = 0
+// Po odmowie części uprawnień kolejne logowanie wymusza ekran zgody, żeby można je było zaznaczyć.
+let forceConsent = false
 
 export const isConfigured = () => Boolean(CLIENT_ID)
 
@@ -33,13 +37,25 @@ export async function signIn({ silent = false } = {}) {
       scope: SCOPES,
       callback: (resp) => {
         if (resp.error) return reject(new Error(resp.error_description || resp.error))
+        const oauth2 = window.google.accounts.oauth2
+        const problem = scopeProblem(
+          oauth2.hasGrantedAllScopes(resp, DRIVE_SCOPE),
+          oauth2.hasGrantedAllScopes(resp, VISION_SCOPE),
+        )
+        if (problem) {
+          forceConsent = true
+          const err = new Error(problem)
+          err.code = 'scopes'
+          return reject(err)
+        }
+        forceConsent = false
         accessToken = resp.access_token
         tokenExpiresAt = Date.now() + (Number(resp.expires_in) - 60) * 1000
         resolve()
       },
       error_callback: (err) => reject(new Error(err?.message || 'Logowanie przerwane.')),
     })
-    client.requestAccessToken({ prompt: silent ? '' : 'select_account' })
+    client.requestAccessToken({ prompt: forceConsent ? 'consent' : silent ? '' : 'select_account' })
   })
 }
 

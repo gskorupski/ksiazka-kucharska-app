@@ -5,6 +5,7 @@
 
 import { api, signIn, signOut } from './auth.js'
 import { COLUMNS } from '../lib/recipe.js'
+import { folderAccessProblem } from './scopes.js'
 import { buildPrintedAtData } from './printedAtUpdates.js'
 
 const FOLDER_ID = import.meta.env.VITE_DRIVE_FOLDER_ID || '1Y6uXxNSCWfxfHDgVfBthRuu_t8Ms7ZjR'
@@ -72,7 +73,23 @@ async function findOrCreateSpreadsheet() {
 export const mode = 'google'
 export { signIn, signOut }
 
+// Nazwa domyślnego folderu; przy innym folderze (VITE_DRIVE_FOLDER_ID) – opis ogólny.
+const FOLDER_NAME = import.meta.env.VITE_DRIVE_FOLDER_ID ? 'z przepisami' : 'Rodzinne przepisy Skorupskich'
+
+// Czy zalogowane konto widzi folder z przepisami? Google zwraca 404 także przy braku uprawnień.
+async function checkFolderAccess(email) {
+  try {
+    const f = await api(`${DRIVE}/files/${FOLDER_ID}?fields=id,name,trashed&supportsAllDrives=true`)
+    if (f.trashed) throw new Error(`Folder „${f.name}” jest w koszu na Dysku Google. Przywróć go z kosza.`)
+  } catch (e) {
+    if (e.status === 404 || e.status === 403) throw new Error(folderAccessProblem(email, FOLDER_NAME))
+    throw e
+  }
+}
+
 export async function open() {
+  const about = await api(`${DRIVE}/about?fields=user(displayName,emailAddress)`)
+  await checkFolderAccess(about.user?.emailAddress)
   spreadsheetId = await findOrCreateSpreadsheet()
   const meta = await api(`${SHEETS}/${spreadsheetId}?fields=sheets.properties(sheetId,title)`)
   const sheet = meta.sheets.find((s) => s.properties.title === SHEET)
@@ -85,10 +102,9 @@ export async function open() {
     body: { values: [COLUMNS] },
   })
 
-  const [originals, dishes, about] = await Promise.all([
+  const [originals, dishes] = await Promise.all([
     findOrCreateFolder(FOLDER_ORIGINALS),
     findOrCreateFolder(FOLDER_DISHES),
-    api(`${DRIVE}/about?fields=user(displayName,emailAddress)`),
   ])
   folders = { original: originals, dish: dishes }
 
