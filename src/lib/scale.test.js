@@ -92,3 +92,16 @@ describe('MEASURES', () => {
     expect(m.fraction).toBe('szklanki')
   })
 })
+
+describe('scaleIngredient: wielka litera', () => {
+  it('słowne ilości z wielkiej litery', () => {
+    expect(scaleIngredient('Pół kostki masła', 2)).toBe('1 kostka masła')
+    expect(scaleIngredient('Półtorej szklanki mleka', 2)).toBe('3 szklanki mleka')
+    expect(scaleIngredient('Ćwierć łyżeczki soli', 2)).toBe('½ łyżeczki soli')
+  })
+  it('zachowuje wielką literę miary', () => {
+    expect(scaleIngredient('2 Jajka', 2)).toBe('4 Jajka')
+    expect(scaleIngredient('1 Jajko', 2)).toBe('2 Jajka')
+    expect(scaleIngredient('1 Szklanka mąki', 3)).toBe('3 Szklanki mąki')
+  })
+})

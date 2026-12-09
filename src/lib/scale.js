@@ -31,7 +31,7 @@ const UF = '[¼½¾⅓⅔]'
 const ATOM = `(?:\\d+\\s+\\d+\\/\\d+|\\d+${UF}|\\d+\\/\\d+|${NUM}|${UF}|(?:pół|ćwierć|półtorej|półtora)(?![\\p{L}\\d]))`
 const LINE_RE = new RegExp(
   `^(\\s*(?:[-•*]\\s+)?)(${ATOM})(?:(\\s?[-–—]\\s?)(${ATOM}))?(\\s*)(\\p{L}+)?`,
-  'u'
+  'iu'
 )
 
 function parseAtom(s) {
@@ -97,7 +97,10 @@ export function scaleIngredient(line, factor) {
     amount += dash + fmt(parseAtom(q2))
     upper = roundQuarter(parseAtom(q2) * factor)
   }
-  const newWord = measure ? pickForm(measure, upper) : word || ''
+  let newWord = measure ? pickForm(measure, upper) : word || ''
+  if (measure && word !== word.toLowerCase() && word[0] === word[0].toUpperCase()) {
+    newWord = newWord[0].toUpperCase() + newWord.slice(1)
+  }
   return prefix + amount + gap + newWord + rest
 }
 

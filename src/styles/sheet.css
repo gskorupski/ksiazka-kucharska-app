@@ -65,3 +65,19 @@ ul.checklist { list-style: none; padding: 0; }
 .original-strip { display: flex; gap: 0.5rem; overflow-x: auto; margin: 0.5rem 0; }
 .original-photo { height: 220px; width: auto; border-radius: 10px; cursor: zoom-in; flex: none; }
 .sheet-print .original-photo { cursor: default; }
+
+/* Kontrolka porcji / mnożnika (tylko ekran) */
+.sheet-h-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.75rem; margin: 1.2rem 0 0.4rem; }
+.sheet-h-row .sheet-h { margin: 0; }
+.servings { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; font-size: 1rem; }
+.servings-label { color: var(--szary); }
+.servings-value { min-width: 2ch; text-align: center; font-size: 1.15rem; font-weight: 700; color: var(--granat); }
+.servings-btn, .servings-factor {
+  min-width: var(--tap); min-height: var(--tap); display: inline-grid; place-items: center;
+  border: 2px solid var(--granat); border-radius: 999px; background: #fff; color: var(--granat);
+  font-size: 1rem; font-weight: 700; padding: 0 0.6rem;
+}
+.servings-btn:disabled { opacity: 0.4; }
+.servings-factor.on { background: var(--granat); color: #fff; }
+.servings-seg { display: inline-flex; gap: 0.35rem; }
+.servings-reset { min-height: var(--tap); padding: 0 0.5rem; background: none; color: var(--granat); font-size: 1rem; font-weight: 400; text-decoration: underline; }

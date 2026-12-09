@@ -1,5 +1,5 @@
 import {
-  Search as LSearch, Plus as LPlus, Camera as LCamera, ChevronLeft as LChevronLeft, Menu as LMenu,
+  Search as LSearch, Plus as LPlus, Minus as LMinus, Camera as LCamera, ChevronLeft as LChevronLeft, Menu as LMenu,
   Clock as LClock, Users as LUsers, Heart as LHeart, Pencil as LPencil, Trash2 as LTrash2,
   Check as LCheck, Sparkles as LSparkles, X as LX, RefreshCw as LRefreshCw, LogOut as LLogOut,
   FileSpreadsheet as LFileSpreadsheet, Folder as LFolder, ChevronRight as LChevronRight, Save as LSave, Printer as LPrinter,
@@ -14,6 +14,7 @@ const wrap = (Cmp) => {
 
 export const Search = wrap(LSearch)
 export const Plus = wrap(LPlus)
+export const Minus = wrap(LMinus)
 export const Camera = wrap(LCamera)
 export const ChevronLeft = wrap(LChevronLeft)
 export const Menu = wrap(LMenu)
