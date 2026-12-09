@@ -1,5 +1,5 @@
 import { lines, statusLabel } from '../lib/recipe.js'
-import { ChefHat, ChevronLeft, Pencil, Trash2 } from './Icon.jsx'
+import { ChefHat, ChevronLeft, Pencil } from './Icon.jsx'
 import RecipeSheet from './RecipeSheet.jsx'
 
 const date = (iso) => (iso ? new Date(iso).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' }) : '')
@@ -24,8 +24,8 @@ export default function RecipeView({ recipe, onBack, onCook, onEdit, onDelete })
       </p>
 
       <div className="row-actions sticky-actions">
-        <button onClick={onEdit}><Pencil size={18} /> Edytuj</button>
-        <button className="danger" onClick={onDelete}><Trash2 size={18} /> Usuń</button>
+        <button type="button" className="link-danger" onClick={onDelete}>Usuń przepis</button>
+        <button type="button" onClick={onEdit}><Pencil size={18} /> Edytuj</button>
       </div>
     </article>
   )
