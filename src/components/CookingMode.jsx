@@ -3,8 +3,12 @@ import { displayName, lines } from '../lib/recipe.js'
 import { toggleChecked } from '../lib/checklist.js'
 import { parseServings, scaleIngredient } from '../lib/scale.js'
 import { useWakeLock } from '../hooks/useWakeLock.js'
+import { useTimers } from '../hooks/useTimers.js'
+import { findDurations } from '../lib/timers.js'
+import { playAlarm, unlockAudio } from '../lib/alarm.js'
+import TimerBar from './TimerBar.jsx'
 import ServingsControl from './ServingsControl.jsx'
-import { Check, ChevronLeft, ChevronRight, ListChecks, X } from './Icon.jsx'
+import { Check, ChevronLeft, ChevronRight, ListChecks, Play, X } from './Icon.jsx'
 
 const FONT_SIZES = [22, 26, 30, 36]
 const FONT_KEY = 'kk.cookFont'
@@ -49,17 +53,21 @@ function IngredientList({ ingredients, base, servings, setServings, checked, set
   )
 }
 
-function IngredientsPanel({ onClose, ...list }) {
+function IngredientsPanel({ onClose, openerRef, ...list }) {
   const closeRef = useRef(null)
   const dialogRef = useRef(null)
+  // onClose bywa funkcją inline – trzymamy go w refie, by efekt fokusu działał raz na otwarcie.
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
   useEffect(() => {
-    // Fokus do panelu; po zamknięciu wraca do przycisku „Składniki”.
-    const opener = document.activeElement
+    // Fokus do panelu; po zamknięciu wraca do przycisku „Składniki” (przez ref – iOS Safari
+    // nie fokusuje przycisków przy tapnięciu, więc document.activeElement jest zawodny).
+    closeRef.current?.focus()
     closeRef.current?.focus()
     const onKey = (e) => {
       if (e.key === 'Escape') {
         e.stopPropagation()
-        onClose()
+        onCloseRef.current()
       } else if (e.key === 'Tab') {
         const items = [...dialogRef.current.querySelectorAll('button:not([disabled])')]
         if (!items.length) return
@@ -81,9 +89,9 @@ function IngredientsPanel({ onClose, ...list }) {
     window.addEventListener('keydown', onKey)
     return () => {
       window.removeEventListener('keydown', onKey)
-      opener?.focus?.()
+      openerRef.current?.focus?.()
     }
-  }, [onClose])
+  }, [openerRef])
   return (
     <div className="cook-panel-backdrop" onClick={onClose}>
       <div
@@ -119,7 +127,15 @@ export default function CookingMode({ recipe, onExit }) {
   const [dir, setDir] = useState('next')
   const [noteDismissed, setNoteDismissed] = useState(false)
   const { supported } = useWakeLock(true)
+  const [alerts, setAlerts] = useState([])
+  const alertRef = useRef()
+  alertRef.current = (t) => {
+    playAlarm()
+    setAlerts((a) => [...a, { id: t.id, label: t.label }])
+  }
+  const { timers, start, pause, resume, remove } = useTimers(undefined, { onDone: (t) => alertRef.current(t) })
   const swipe = useRef(null)
+  const ingBtnRef = useRef(null)
   const bodyRef = useRef(null)
 
   const total = steps.length
@@ -175,6 +191,20 @@ export default function CookingMode({ recipe, onExit }) {
     if (Math.abs(dx) >= SWIPE_MIN && Math.abs(dx) > Math.abs(dy)) (dx < 0 ? next : prev)()
   }
 
+  const startTimer = (label, seconds) => {
+    unlockAudio()
+    start(`${label} – krok ${step + 1}`, seconds)
+  }
+  const dismissAlert = (id) => {
+    setAlerts((a) => a.filter((x) => x.id !== id))
+    remove(id)
+  }
+  const exit = () => {
+    if (timers.some((t) => t.running) && !window.confirm('Minutniki są włączone. Zakończyć gotowanie?')) return
+    onExit()
+  }
+  const durations = finished || !total ? [] : findDurations(steps[step])
+
   const listProps = { ingredients, base, servings, setServings, checked, setChecked }
   const signature = recipe.author ? `— ${recipe.author}` : ''
 
@@ -190,7 +220,7 @@ export default function CookingMode({ recipe, onExit }) {
         <div className="cook-tools">
           <button type="button" className="cook-btn cook-font" aria-label="Mniejsza czcionka" disabled={fontIdx === 0} onClick={() => changeFont(-1)}>A<small>−</small></button>
           <button type="button" className="cook-btn cook-font" aria-label="Większa czcionka" disabled={fontIdx === FONT_SIZES.length - 1} onClick={() => changeFont(1)}>A<small>+</small></button>
-          <button type="button" className="cook-btn" onClick={onExit}><X size={22} /> Zakończ</button>
+          <button type="button" className="cook-btn" onClick={exit}><X size={22} /> Zakończ</button>
         </div>
       </header>
 
@@ -201,7 +231,14 @@ export default function CookingMode({ recipe, onExit }) {
         </p>
       )}
 
-      <div data-slot="timers" />
+      {alerts.map((a) => (
+        <div key={a.id} className="timer-alert" role="alert">
+          <span>Minął czas: {a.label}</span>
+          <button type="button" className="cook-btn" onClick={() => dismissAlert(a.id)}>OK</button>
+        </div>
+      ))}
+
+      <TimerBar timers={timers} onPause={pause} onResume={resume} onRemove={remove} />
 
       {total === 0 ? (
         <>
@@ -233,11 +270,22 @@ export default function CookingMode({ recipe, onExit }) {
             onPointerUp={onPointerUp}
             onPointerCancel={() => { swipe.current = null }}
           >
-            <p key={`${step}-${dir}`} className={`cook-step slide-${dir}`}>{steps[step]}</p>
+            <div className="cook-stepwrap">
+              <p key={`${step}-${dir}`} className={`cook-step slide-${dir}`}>{steps[step]}</p>
+              {durations.length > 0 && (
+                <div className="cook-durations">
+                  {durations.map((d) => (
+                    <button key={d.seconds} type="button" className="cook-timer-start" onClick={() => startTimer(d.label, d.seconds)}>
+                      <Play size={22} /> {d.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
           <footer className="cook-foot">
             {ingredients.length > 0 && (
-              <button type="button" className="cook-ing" onClick={() => setPanel(true)}>
+              <button ref={ingBtnRef} type="button" className="cook-ing" onClick={() => setPanel(true)}>
                 <ListChecks size={22} /> Składniki ({ingredients.length})
               </button>
             )}
@@ -251,7 +299,7 @@ export default function CookingMode({ recipe, onExit }) {
         </>
       )}
 
-      {panel && <IngredientsPanel onClose={() => setPanel(false)} {...listProps} />}
+      {panel && <IngredientsPanel onClose={() => setPanel(false)} openerRef={ingBtnRef} {...listProps} />}
     </div>
   )
 }

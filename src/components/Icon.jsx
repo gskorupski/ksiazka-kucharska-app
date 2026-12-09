@@ -3,6 +3,7 @@ import {
   Clock as LClock, Users as LUsers, Heart as LHeart, Pencil as LPencil, Trash2 as LTrash2,
   Check as LCheck, Sparkles as LSparkles, X as LX, RefreshCw as LRefreshCw, LogOut as LLogOut,
   FileSpreadsheet as LFileSpreadsheet, Folder as LFolder, ChevronRight as LChevronRight, Save as LSave, Printer as LPrinter, ChefHat as LChefHat, ListChecks as LListChecks,
+  Play as LPlay, Pause as LPause, Timer as LTimer,
 } from 'lucide-react'
 
 // Ikony Lucide z domyślnym rozmiarem 22, ukryte dla czytników ekranu (props nadpisują).
@@ -35,3 +36,6 @@ export const Save = wrap(LSave)
 export const Printer = wrap(LPrinter)
 export const ChefHat = wrap(LChefHat)
 export const ListChecks = wrap(LListChecks)
+export const Play = wrap(LPlay)
+export const Pause = wrap(LPause)
+export const Timer = wrap(LTimer)
