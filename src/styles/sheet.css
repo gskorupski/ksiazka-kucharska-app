@@ -10,9 +10,17 @@
 .badge.status-gotowy { background: #e3f1e4; color: #1f5a2b; }
 .badge.status-do-przepisania { background: #fdf4e1; color: #7a5a12; }
 .credits { margin: 1.5rem 0 0; padding: 0 1rem 0 2.4rem; position: relative; }
-.recipe .row-actions { padding: 0 1rem 0 2.4rem; position: relative; }
+.recipe .row-actions {
+  padding: 0 1rem 0 2.4rem; position: relative; margin-top: 1.75rem;
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+}
 .recipe .row-actions button { display: inline-flex; align-items: center; gap: 0.4rem; }
-.recipe .row-actions button.danger { background: var(--papier); }
+/* „Usuń” jako dyskretny link, nie główny przycisk. */
+.recipe .row-actions button.link-danger {
+  background: none; border: 0; border-radius: 0; color: var(--blad);
+  font-size: 0.9rem; font-weight: 500; text-decoration: underline; text-underline-offset: 3px;
+  padding: 0.5rem 0.25rem; min-height: var(--tap);
+}
 
 /* Kartka */
 .sheet { position: relative; padding: 0.5rem 1rem 1rem 2.4rem; overflow-wrap: anywhere; }
