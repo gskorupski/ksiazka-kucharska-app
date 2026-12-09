@@ -247,7 +247,7 @@ export default function CookingMode({ recipe, onExit }) {
             <IngredientList {...listProps} />
           </div>
           <footer className="cook-foot">
-            <button type="button" className="cook-nav primary" onClick={onExit}>Wróć do przepisu</button>
+            <button type="button" className="cook-nav primary" onClick={exit}>Wróć do przepisu</button>
           </footer>
         </>
       ) : finished ? (
@@ -257,7 +257,7 @@ export default function CookingMode({ recipe, onExit }) {
             {signature && <p className="hand cook-done-sign">{signature}</p>}
           </div>
           <footer className="cook-foot cook-foot-col">
-            <button type="button" className="cook-nav primary" onClick={onExit}>Wróć do przepisu</button>
+            <button type="button" className="cook-nav primary" onClick={exit}>Wróć do przepisu</button>
             <button type="button" className="cook-nav" onClick={restart}>Od początku</button>
           </footer>
         </>
