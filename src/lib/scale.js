@@ -1,12 +1,14 @@
 // Przeliczanie ilości składników na inną liczbę porcji (czysta logika, bez zmiany danych).
 
-const m = (one, few, many, fraction, extra = []) => ({
+const m = (one, few, many, fraction, extra = [], unit = '') => ({
   forms: [one, few, many],
   fraction,
   match: [one, few, many, fraction, ...extra],
+  unit,
 })
 
-// forms: [1, 2–4, 5+], fraction: dopełniacz lp. (dla wartości niecałkowitych)
+// forms: [1, 2–4, 5+], fraction: dopełniacz lp. (dla wartości niecałkowitych),
+// unit: zaokrąglanie jak dla skrótu jednostki (gram → g, dekagram → dag).
 export const MEASURES = [
   m('szklanka', 'szklanki', 'szklanek', 'szklanki', ['szklankę']),
   m('łyżka', 'łyżki', 'łyżek', 'łyżki', ['łyżkę']),
@@ -20,6 +22,15 @@ export const MEASURES = [
   m('słoik', 'słoiki', 'słoików', 'słoika'),
   m('jajko', 'jajka', 'jajek', 'jajka'),
   m('jajo', 'jaja', 'jaj', 'jaja'),
+  m('litr', 'litry', 'litrów', 'litra'),
+  m('torebka', 'torebki', 'torebek', 'torebki', ['torebkę']),
+  m('pęczek', 'pęczki', 'pęczków', 'pęczka'),
+  m('główka', 'główki', 'główek', 'główki', ['główkę']),
+  m('szczypta', 'szczypty', 'szczypt', 'szczypty', ['szczyptę']),
+  m('kromka', 'kromki', 'kromek', 'kromki', ['kromkę']),
+  m('gram', 'gramy', 'gramów', 'grama', [], 'g'),
+  m('dekagram', 'dekagramy', 'dekagramów', 'dekagrama', [], 'dag'),
+  m('kilogram', 'kilogramy', 'kilogramów', 'kilograma'),
 ]
 
 const FRAC_CHARS = { '¼': 0.25, '½': 0.5, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3 }
@@ -28,21 +39,29 @@ const WEIGHT_UNITS = ['g', 'dag', 'dkg', 'kg', 'ml', 'l']
 
 const NUM = '\\d+(?:[.,]\\d+)?'
 const UF = '[¼½¾⅓⅔]'
-const ATOM = `(?:\\d+\\s+\\d+\\/\\d+|\\d+${UF}|\\d+\\/\\d+|${NUM}|${UF}|(?:pół|ćwierć|półtorej|półtora)(?![\\p{L}\\d]))`
-const LINE_RE = new RegExp(
-  `^(\\s*(?:[-•*]\\s+)?)(${ATOM})(?:(\\s?[-–—]\\s?)(${ATOM}))?(\\s*)(\\p{L}+)?`,
-  'iu'
-)
+// Liczba: „1 1/2”, „1½”, „1/2”, „1,5”, „½” – wspólna z rozpoznawaniem czasów (timers.js).
+export const NUMBER = `(?:\\d+\\s+\\d+\\/\\d+|\\d+${UF}|\\d+\\/\\d+|${NUM}|${UF})`
+const ATOM = `(?:${NUMBER}|(?:pół|ćwierć|półtorej|półtora)(?![\\p{L}\\d]))`
+const QTY = `(${ATOM})(?:(\\s?[-–—]\\s?)(${ATOM}))?(\\s*)(\\p{L}+)?`
+// Ilość na początku linii (po ewentualnym znaczniku listy: - • * albo „1.” / „1)”);
+// numer listy nigdy nie jest ilością.
+const LINE_RE = new RegExp(`^(\\s*(?:(?:[-•*]|\\d+[.)])\\s+)?)(?!\\d+[.)]\\s)${QTY}`, 'iu')
+// „Nazwa – ilość” / „Nazwa: ilość” – ilość zaraz po pierwszym takim separatorze.
+const SEP_RE = new RegExp(`^(.*?(?:\\s[-–—]\\s+|:\\s+))${QTY}`, 'iu')
 
-function parseAtom(s) {
-  const lower = s.toLowerCase()
-  if (lower in WORDS) return WORDS[lower]
+export function parseNumber(s) {
   let r
   if ((r = s.match(/^(\d+)\s+(\d+)\/(\d+)$/))) return +r[1] + +r[2] / +r[3]
   if ((r = s.match(new RegExp(`^(\\d+)(${UF})$`)))) return +r[1] + FRAC_CHARS[r[2]]
   if ((r = s.match(/^(\d+)\/(\d+)$/))) return +r[1] / +r[2]
   if (s in FRAC_CHARS) return FRAC_CHARS[s]
   return parseFloat(s.replace(',', '.'))
+}
+
+function parseAtom(s) {
+  const lower = s.toLowerCase()
+  if (lower in WORDS) return WORDS[lower]
+  return parseNumber(s)
 }
 
 const roundQuarter = (v) => Math.max(0.25, Math.round(v * 4) / 4)
@@ -55,15 +74,23 @@ function quarterFraction(v) {
 
 const decimal = (v) => String(v).replace('.', ',')
 
-export function formatAmount(value, unit = '') {
+// Wartość po zaokrągleniu właściwym dla jednostki (liczba).
+function roundFor(value, unit) {
   const u = String(unit).toLowerCase()
   if (u === 'g' || u === 'ml') {
     const step = value >= 100 ? 10 : 5
-    return String(Math.max(5, Math.round(value / step) * step))
+    return Math.max(5, Math.round(value / step) * step)
   }
-  if (u === 'dag' || u === 'dkg') return String(Math.max(1, Math.round(value)))
-  if (u === 'kg' || u === 'l') return decimal(roundQuarter(value))
-  return quarterFraction(roundQuarter(value))
+  if (u === 'dag' || u === 'dkg') return Math.max(1, Math.round(value))
+  return roundQuarter(value)
+}
+
+export function formatAmount(value, unit = '') {
+  const u = String(unit).toLowerCase()
+  const v = roundFor(value, u)
+  if (u === 'g' || u === 'ml' || u === 'dag' || u === 'dkg') return String(v)
+  if (u === 'kg' || u === 'l') return decimal(v)
+  return quarterFraction(v)
 }
 
 function findMeasure(word) {
@@ -82,20 +109,21 @@ function pickForm(measure, n) {
 
 export function scaleIngredient(line, factor) {
   if (typeof line !== 'string' || !(factor > 0) || factor === 1) return line
-  const r = LINE_RE.exec(line)
+  const r = LINE_RE.exec(line) || SEP_RE.exec(line)
   if (!r) return line
   const [whole, prefix, q1, dash, q2, gap, word] = r
   const rest = line.slice(whole.length)
 
-  const unit = word && WEIGHT_UNITS.includes(word.toLowerCase()) ? word : ''
-  const measure = word && !unit ? findMeasure(word) : null
+  const abbr = word && WEIGHT_UNITS.includes(word.toLowerCase()) ? word : ''
+  const measure = word && !abbr ? findMeasure(word) : null
+  const unit = abbr || measure?.unit || ''
   const fmt = (v) => formatAmount(v * factor, unit)
 
   let amount = fmt(parseAtom(q1))
-  let upper = roundQuarter(parseAtom(q1) * factor)
+  let upper = roundFor(parseAtom(q1) * factor, unit)
   if (q2) {
     amount += dash + fmt(parseAtom(q2))
-    upper = roundQuarter(parseAtom(q2) * factor)
+    upper = roundFor(parseAtom(q2) * factor, unit)
   }
   let newWord = measure ? pickForm(measure, upper) : word || ''
   if (measure && word !== word.toLowerCase() && word[0] === word[0].toUpperCase()) {

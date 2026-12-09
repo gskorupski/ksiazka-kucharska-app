@@ -1,16 +1,22 @@
 // Rozpoznawanie czasów w tekście kroku przepisu (minutniki). Czysta logika.
 
-const NUM = '\\d+(?:[.,]\\d+)?'
-const RANGE = `(?<n>${NUM})(?:\\s*[-–—]\\s*${NUM})?`
+import { NUMBER, parseNumber } from './scale.js'
+
+// Liczba jak w składnikach: „1 1/2”, „1½”, „3/4”, „1,5”, „½”; zakres „20–25” / „20 do 25”.
+const RANGE = `(?<n>${NUMBER})(?:\\s*[-–—]\\s*${NUMBER}|\\s+do\\s+${NUMBER})?`
 const UNITS =
-  '(?:(?<sec>sekund(?:a|y|ę)?|sek\\.?|s)|(?<min>minut(?:a|y|ę)?|min\\.?)|(?<hr>godzin(?:a|y|ę)?|godz\\.?|h))'
+  '(?:(?<sec>sekund(?:ach|ami|a|y|ę)?|sek\\.?|s)|' +
+  '(?<min>minut(?:ach|ami|kach|kami|ek|ki|kę|ka|a|y|ę)?|min\\.?)|' +
+  '(?<hr>godzin(?:ach|ami|a|y|ę)?|godz\\.?|h))'
 const END = '(?![\\p{L}\\d])'
-const START = '(?<![\\p{L}\\d.,])'
+// Nie zaczynamy w środku liczby: po literze, cyfrze, „/”, znaku ułamka ani po „1.”/„1,”
+// (ale „ok.40 min” – kropka po literze – jest w porządku).
+const START = '(?<![\\p{L}\\d/¼½¾⅓⅔])(?<!\\d[.,])'
 
 const RE = new RegExp(
   `${START}(?:` +
     `(?<half15>półtorej\\s+(?:godziny|godzinę|godzina))|` +
-    `(?<half>pół\\s+(?:(?<hh>godziny)|(?<hm>minuty)))|` +
+    `(?<half>pół\\s+(?:(?<hh>godziny|godz\\.?)|(?<hm>minuty)))|` +
     `(?<quarter>kwadrans(?:a|ie)?)|` +
     `${RANGE}\\s*${UNITS}` +
     `)${END}`,
@@ -53,7 +59,7 @@ export function findDurations(text) {
     else if (g.quarter) { seconds = 900; rank = 2 }
     else {
       const unit = g.hr ? 'hr' : g.min ? 'min' : 'sec'
-      seconds = parseFloat(g.n.replace(',', '.')) * PER[unit]
+      seconds = parseNumber(g.n) * PER[unit]
       rank = unit === 'hr' ? 3 : unit === 'min' ? 2 : 1
     }
     if (!(seconds > 0)) continue
