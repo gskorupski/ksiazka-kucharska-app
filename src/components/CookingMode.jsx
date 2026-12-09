@@ -51,21 +51,44 @@ function IngredientList({ ingredients, base, servings, setServings, checked, set
 
 function IngredientsPanel({ onClose, ...list }) {
   const closeRef = useRef(null)
+  const dialogRef = useRef(null)
   useEffect(() => {
+    // Fokus do panelu; po zamknięciu wraca do przycisku „Składniki”.
+    const opener = document.activeElement
     closeRef.current?.focus()
     const onKey = (e) => {
       if (e.key === 'Escape') {
         e.stopPropagation()
         onClose()
+      } else if (e.key === 'Tab') {
+        const items = [...dialogRef.current.querySelectorAll('button:not([disabled])')]
+        if (!items.length) return
+        const first = items[0]
+        const lastEl = items[items.length - 1]
+        const active = document.activeElement
+        if (!dialogRef.current.contains(active)) {
+          e.preventDefault()
+          first.focus()
+        } else if (e.shiftKey && active === first) {
+          e.preventDefault()
+          lastEl.focus()
+        } else if (!e.shiftKey && active === lastEl) {
+          e.preventDefault()
+          first.focus()
+        }
       }
     }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      opener?.focus?.()
+    }
   }, [onClose])
   return (
     <div className="cook-panel-backdrop" onClick={onClose}>
       <div
         className="cook-panel"
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="cook-panel-title"
