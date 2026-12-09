@@ -63,7 +63,6 @@ function IngredientsPanel({ onClose, openerRef, ...list }) {
     // Fokus do panelu; po zamknięciu wraca do przycisku „Składniki” (przez ref – iOS Safari
     // nie fokusuje przycisków przy tapnięciu, więc document.activeElement jest zawodny).
     closeRef.current?.focus()
-    closeRef.current?.focus()
     const onKey = (e) => {
       if (e.key === 'Escape') {
         e.stopPropagation()
@@ -238,7 +237,7 @@ export default function CookingMode({ recipe, onExit }) {
         </div>
       ))}
 
-      <TimerBar timers={timers} onPause={pause} onResume={resume} onRemove={remove} />
+      <TimerBar timers={timers} onPause={pause} onResume={resume} onRemove={dismissAlert} />
 
       {total === 0 ? (
         <>

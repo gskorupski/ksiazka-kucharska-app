@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { backend, canUseGoogle, isDemo } from './backend/index.js'
 import { DEFAULT_AUTHORS, assignPosition } from './lib/recipe.js'
+import { toCsv, toJson, backupFileName } from './lib/backup.js'
 import RecipeList from './components/RecipeList.jsx'
-import { Menu, FileSpreadsheet, Folder, RefreshCw, LogOut, Printer } from './components/Icon.jsx'
+import { Menu, FileSpreadsheet, Folder, RefreshCw, LogOut, Printer, Download } from './components/Icon.jsx'
 import RecipeView from './components/RecipeView.jsx'
 import RecipeWizard from './components/RecipeWizard.jsx'
 import CookingMode from './components/CookingMode.jsx'
@@ -23,6 +24,17 @@ function useRoute() {
   return { page: page || '', id }
 }
 const go = (path) => (location.hash = path)
+
+function downloadText(text, name, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
 
 export default function App() {
   const route = useRoute()
@@ -76,6 +88,12 @@ export default function App() {
     setSession(null)
     setRecipes([])
     go('#/')
+  }
+
+  function downloadBackup() {
+    const now = new Date()
+    downloadText(toCsv(recipes), backupFileName(now, 'csv'), 'text/csv;charset=utf-8')
+    downloadText(toJson(recipes, now), backupFileName(now, 'json'), 'application/json')
   }
 
   async function save(recipe, { originals, dish }) {
@@ -188,6 +206,7 @@ export default function App() {
             {session.sheetUrl && <a href={session.sheetUrl} target="_blank" rel="noreferrer"><FileSpreadsheet size={20} /> Arkusz z przepisami</a>}
             {session.folderUrl && <a href={session.folderUrl} target="_blank" rel="noreferrer"><Folder size={20} /> Folder na Dysku</a>}
             <a href="#/segregator" onClick={(e) => (e.currentTarget.closest('details').open = false)}><Printer size={20} /> Segregator</a>
+            <button className="ghost" onClick={downloadBackup}><Download size={20} /> Pobierz kopię przepisów</button>
             <button className="ghost" onClick={refresh}><RefreshCw size={20} /> Odśwież</button>
             {!isDemo && <button className="ghost" onClick={logout}><LogOut size={20} /> Wyloguj</button>}
           </div>
