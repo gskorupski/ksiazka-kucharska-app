@@ -113,7 +113,6 @@ export default function BinderScreen({ recipes, onRefresh }) {
   const ctx = {
     tocPages,
     dedication,
-    year: new Date().getFullYear(),
     fits,
     backFit,
     failed,
