@@ -9,6 +9,7 @@ import RecipeWizard from './components/RecipeWizard.jsx'
 import CookingMode from './components/CookingMode.jsx'
 import BinderScreen from './components/BinderScreen.jsx'
 import { navAllowed } from './lib/navGuard.js'
+import coverUrl from './assets/okladka.webp'
 
 // Proste trasy w adresie (#/…), żeby działał przycisk „wstecz” na telefonie.
 function useRoute() {
@@ -176,8 +177,11 @@ export default function App() {
     return (
       <div className="login paper pad-top pad-bottom">
         <div className="login-inner">
-          <p className="hand kicker">przepisy Skorupskich</p>
-          <h1 className="title login-title">Rodzinna książka <i>kucharska</i></h1>
+          <h1 className="sr-only">Rodzinna książka kucharska</h1>
+          <img
+            className="login-cover" src={coverUrl} width="800" height="1131"
+            alt="Okładka: Rodzinna książka kucharska, z rodzinnego stołu Skorupskich"
+          />
           <p className="login-desc">Zbieramy rodzinne przepisy w jednym miejscu, żeby wydrukować je jako segregator i dopisywać kolejne.</p>
           {error && <p className="error">{error}</p>}
           {isDemo ? (

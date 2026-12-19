@@ -1,7 +1,8 @@
 import WriteLines from './WriteLines.jsx'
+import coverUrl from '../../assets/okladka-druk.webp'
 
-// Okładka segregatora: przód z tytułem i rokiem, tył z dedykacją (albo liniami do wpisania ręką). Bez zakładki.
-export default function CoverCard({ side = 'front', dedication = '', year }) {
+// Okładka segregatora: przód to gotowa grafika okładki (wariant D), tył z dedykacją (albo liniami do wpisania ręką). Bez zakładki.
+export default function CoverCard({ side = 'front', dedication = '' }) {
   const text = (dedication || '').trim()
   if (side === 'back') {
     return (
@@ -21,14 +22,8 @@ export default function CoverCard({ side = 'front', dedication = '', year }) {
   }
   return (
     <article className="card-a5 front cover-card" style={{ '--print-scale': 1 }}>
-      <div className="card-content cover-front">
-        <p className="cover-kicker hand">przepisy Skorupskich</p>
-        <h1 className="cover-title title">
-          Rodzinna książka <i>kucharska</i>
-        </h1>
-        <div className="cover-band" aria-hidden="true" />
-        {year ? <p className="cover-year">{year}</p> : null}
-      </div>
+      {/* Grafika zaczyna się za marginesem dziurek, żeby dziurkacz nie trafił w zdjęcia. */}
+      <img className="cover-art" src={coverUrl} alt="Rodzinna książka kucharska – z rodzinnego stołu Skorupskich" />
     </article>
   )
 }

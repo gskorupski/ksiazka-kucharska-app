@@ -119,12 +119,9 @@
 /* Okładka */
 .card-a5.cover-card .card-content { left: var(--m-holes); right: var(--m); }
 .card-a5.cover-card.back .card-content { left: var(--m); right: var(--m-holes); }
-.card-a5 .cover-front { justify-content: center; align-items: center; text-align: center; }
-.card-a5 .cover-kicker { margin: 0 0 6mm; font-family: var(--font-dopisek); font-size: 24pt; line-height: 1; color: var(--dopisek); }
-.card-a5 .cover-title { margin: 0; font-size: 34pt; font-weight: 600; line-height: 1.1; color: var(--granat); }
-.card-a5 .cover-title i { display: block; font-weight: 400; font-size: 30pt; }
-.card-a5 .cover-band { width: 100%; height: 14mm; margin: 12mm 0 8mm; border-radius: 1.5mm; background: linear-gradient(90deg, var(--lawenda), var(--blekit), var(--piasek), var(--szafran)); }
-.card-a5 .cover-year { margin: 0; font-family: var(--font-tytul); font-size: 16pt; letter-spacing: 0.2em; color: var(--granat); }
+/* Przód okładki: granatowe tło jak w grafice, grafika (proporcje A4 = A5) od marginesu dziurek do prawej krawędzi. */
+.card-a5.cover-card.front { --card-bg: #3d4890; }
+.card-a5 .cover-art { position: absolute; left: 14mm; right: 0; top: 50%; width: calc(100% - 14mm); height: auto; transform: translateY(-50%); }
 .card-a5 .cover-back { justify-content: center; align-items: center; }
 .card-a5 .cover-dedication { margin: 0; max-width: 100mm; max-height: 170mm; overflow: hidden; text-align: center; font-style: italic; font-size: 13pt; line-height: 1.6; white-space: pre-line; color: var(--tekst); }
 .card-a5 .cover-dla { align-self: flex-start; margin: 0 0 4mm; font-size: 26pt; font-style: italic; font-weight: 400; color: var(--granat); }

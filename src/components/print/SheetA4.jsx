@@ -6,11 +6,11 @@ import RecipeCardFront from './RecipeCardFront.jsx'
 import RecipeCardBack from './RecipeCardBack.jsx'
 
 // Jedna kartka A5 (przód albo tył) wg rodzaju z buildCards/imposeSheets.
-// ctx: { tocPages, dedication, year, fits, backFit, failed, onPhotoFail }
+// ctx: { tocPages, dedication, fits, backFit, failed, onPhotoFail }
 export function renderCard(card, side, ctx) {
   switch (card.kind) {
     case 'cover':
-      return <CoverCard side={side} dedication={ctx.dedication} year={ctx.year} />
+      return <CoverCard side={side} dedication={ctx.dedication} />
     case 'toc':
       return <TocCard page={ctx.tocPages[card.tocPage]} first={card.tocPage === 0} side={side} />
     case 'divider':

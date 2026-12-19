@@ -12,7 +12,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
       // Czcionki: tylko podzbiory latin i latin-ext (pasują do polskich znaków).
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,ico}', '**/*-latin-*.woff2'] },
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,ico,webp}', '**/*-latin-*.woff2'] },
       manifest: {
         name: 'Rodzinna książka kucharska',
         short_name: 'Przepisy',
