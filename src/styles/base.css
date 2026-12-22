@@ -76,6 +76,12 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: non
 @keyframes shimmer { to { background-position: -200% 0; } }
 .error { background: #fbe9ec; color: var(--blad); padding: 0.75rem 1rem; border-radius: 12px; }
 .toast { margin: 0.75rem 1rem 0; cursor: pointer; }
+.update-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem;
+  margin: 0.75rem 1rem 0; padding: 0.6rem 1rem; border-radius: 12px; background: #fdf4e1; color: #7a5a12; font-weight: 500;
+}
+.update-bar button { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; }
+@media print { .update-bar { display: none; } }
 .saving-toast {
   position: fixed; left: 50%; bottom: calc(1.25rem + var(--safe-bottom)); transform: translateX(-50%); z-index: 30;
   background: var(--akcent); color: #fff; padding: 0.7rem 1.2rem; border-radius: 999px; margin: 0;

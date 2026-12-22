@@ -9,6 +9,7 @@ import RecipeWizard from './components/RecipeWizard.jsx'
 import CookingMode from './components/CookingMode.jsx'
 import BinderScreen from './components/BinderScreen.jsx'
 import { navAllowed } from './lib/navGuard.js'
+import { watchAppUpdate } from './lib/appUpdate.js'
 
 // Proste trasy w adresie (#/…), żeby działał przycisk „wstecz” na telefonie.
 function useRoute() {
@@ -64,6 +65,7 @@ export default function App() {
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const [savingMsg, setSavingMsg] = useState('')
+  const [updateReady, setUpdateReady] = useState(false)
 
   const authors = useMemo(
     () => [...new Set([...DEFAULT_AUTHORS, ...recipes.map((r) => r.author).filter(Boolean)])],
@@ -88,6 +90,14 @@ export default function App() {
   useEffect(() => {
     if (isDemo) connect()
   }, [])
+
+  useEffect(() => watchAppUpdate(() => setUpdateReady(true)), [])
+
+  // Przed zalogowaniem nową wersję włączamy od razu. Później tylko proponujemy (pasek pod nagłówkiem),
+  // bo odświeżenie wylogowuje i kasuje niezapisane zmiany.
+  useEffect(() => {
+    if (updateReady && !session && !connecting) location.reload()
+  }, [updateReady, session, connecting])
 
   // Nieistniejący przepis w trybie gotowania → lista.
   useEffect(() => {
@@ -198,6 +208,7 @@ export default function App() {
   const current = recipes.find((r) => r.id === route.id)
   let screen
   let isList = false
+  const isEditing = route.page === 'nowy' || route.page === 'edytuj'
   if (route.page === 'nowy') {
     screen = <RecipeWizard key="new" authors={authors} saving={saving} onSave={save} onCancel={() => history.back()} />
   } else if (route.page === 'segregator') {
@@ -234,6 +245,12 @@ export default function App() {
       </header>
       {error && (
         <p className="error toast" onClick={() => setError('')}>{error} <small>(dotknij, aby zamknąć)</small></p>
+      )}
+      {updateReady && !isEditing && (
+        <div className="update-bar" role="status">
+          <span>Jest nowa wersja aplikacji.{!isDemo && ' Po odświeżeniu zaloguj się ponownie.'}</span>
+          <button type="button" onClick={() => location.reload()}><RefreshCw size={18} /> Odśwież</button>
+        </div>
       )}
       {saving && savingMsg && <p className="saving-toast">{savingMsg}</p>}
       <main>{screen}</main>

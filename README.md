@@ -22,6 +22,8 @@ Strona www (dostosowana do telefonu) do zbierania rodzinnych przepisów: fotogra
   zmienił ten sam przepis, aplikacja nie nadpisze jego pracy.
 - Nie ma serwera: wszystko działa w przeglądarce, dane idą prosto na Dysk i do Cloud Vision.
 - Stronę można dodać do ekranu głównego telefonu (działa jak aplikacja).
+- Po wdrożeniu nowej wersji otwarta aplikacja pokazuje pasek „Jest nowa wersja” z przyciskiem **Odśwież**
+  (na ekranie logowania odświeża się sama).
 
 ## Drukowanie segregatora w domu
 
