@@ -36,16 +36,17 @@ export function renderCard(card, side, ctx) {
   }
 }
 
-// Strona arkusza A4 poziomo: dwie kartki A5 obok siebie i przerywana linia cięcia.
+// Strona arkusza A4: poziomo dwie kartki A5 i przerywana linia cięcia; pionowo jedna kartka powiększona do A4.
 export default function SheetA4({ cards, side, ctx }) {
+  const single = cards.length === 1
   return (
-    <div className="sheet-a4">
+    <div className={`sheet-a4${single ? ' single' : ''}`}>
       {cards.map((c, i) => (
         <div className="sheet-half" key={`${c.key}-${i}`} data-recipe={c.kind === 'recipe' ? c.recipe.id : undefined}>
           {renderCard(c, side, ctx)}
         </div>
       ))}
-      <div className="cut-line" aria-hidden="true" />
+      {!single && <div className="cut-line" aria-hidden="true" />}
     </div>
   )
 }

@@ -7,6 +7,7 @@ import {
   buildCards,
   paginateToc,
   imposeSheets,
+  singleSheets,
   fitDecision,
   fitWithMove,
 } from './print.js'
@@ -119,6 +120,14 @@ describe('imposeSheets', () => {
     expect(s2.back[1].key).toBe('c')
   })
   it('puste → brak arkuszy', () => expect(imposeSheets([])).toEqual([]))
+})
+
+describe('singleSheets', () => {
+  it('każda kartka na osobnym arkuszu, bez wypełniania', () => {
+    const [a, b, c] = ['a', 'b', 'c'].map((key) => ({ kind: 'recipe', key }))
+    expect(singleSheets([a, b, c])).toEqual([a, b, c].map((x) => ({ front: [x], back: [x] })))
+    expect(singleSheets([])).toEqual([])
+  })
 })
 
 describe('fitDecision', () => {

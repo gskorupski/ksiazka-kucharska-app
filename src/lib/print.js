@@ -76,6 +76,9 @@ export function buildCards(recipes, { cover = false, toc = false, dividers = fal
 
 const FILL = { kind: 'blank', key: 'fill' }
 
+// Układ „pionowo”: jedna kartka na arkuszu, przód i tył to dwie kolejne strony.
+export const singleSheets = (cards) => cards.map((c) => ({ front: [c], back: [c] }))
+
 export function imposeSheets(cards) {
   const sheets = []
   for (let i = 0; i < cards.length; i += 2) {

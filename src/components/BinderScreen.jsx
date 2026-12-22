@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { backend } from '../backend/index.js'
-import { buildCards, buildToc, imposeSheets, paginateToc, selectForPrint } from '../lib/print.js'
+import { buildCards, buildToc, imposeSheets, paginateToc, selectForPrint, singleSheets } from '../lib/print.js'
 import { displayName } from '../lib/recipe.js'
 import { useBackFit, useFitCards } from '../hooks/useFitCards.js'
 import SheetA4 from './print/SheetA4.jsx'
@@ -10,6 +10,7 @@ import { Printer, Check } from './Icon.jsx'
 
 const SHEET_PX = 297 * (96 / 25.4) // szerokość arkusza A4 poziomo w px (CSS)
 const DEDICATION_KEY = 'kk.dedication'
+const LAYOUT_KEY = 'kk.printLayout'
 const DEDICATION_MAX = 300
 const DEDICATION_LINES = 12 // więcej linii nie zmieści się na odwrocie okładki
 
@@ -30,6 +31,15 @@ const loadDedication = () => {
   try { return clampDedication(localStorage.getItem(DEDICATION_KEY) || '') } catch { return '' }
 }
 
+// Układ wydruku: 'double' = 2 kartki A5 na A4 poziomo, 'single' = 1 kartka na A4 pionowo.
+const LAYOUTS = [
+  ['double', '2 kartki A5 na stronie (A4 poziomo)'],
+  ['single', '1 kartka na stronie (A4 pionowo)'],
+]
+const loadLayout = () => {
+  try { return localStorage.getItem(LAYOUT_KEY) === 'single' ? 'single' : 'double' } catch { return 'double' }
+}
+
 // Czeka, aż wszystkie zdjęcia w obszarze druku się wczytają (albo zgłoszą błąd), maks. `ms`.
 function waitForImages(root, ms = 15000) {
   const start = Date.now()
@@ -48,6 +58,7 @@ const clearPrintClasses = () => document.body.classList.remove('print-fronts', '
 
 export default function BinderScreen({ recipes, onRefresh }) {
   const [mode, setMode] = useState('all')
+  const [layout, setLayout] = useState(loadLayout)
   const [includeDrafts, setIncludeDrafts] = useState(false)
   const [selectedIds, setSelectedIds] = useState([])
   const [opts, setOpts] = useState(DEFAULTS.all)
@@ -71,6 +82,10 @@ export default function BinderScreen({ recipes, onRefresh }) {
   useEffect(() => {
     try { localStorage.setItem(DEDICATION_KEY, dedication) } catch { /* pamięć niedostępna */ }
   }, [dedication])
+
+  useEffect(() => {
+    try { localStorage.setItem(LAYOUT_KEY, layout) } catch { /* pamięć niedostępna */ }
+  }, [layout])
 
   // Podgląd: arkusze skalowane do szerokości ekranu (zoom na .sheet-a4, w druku 1:1).
   useEffect(() => {
@@ -97,7 +112,7 @@ export default function BinderScreen({ recipes, onRefresh }) {
         : buildCards(selected, { cover: opts.cover, toc: opts.toc, dividers: opts.dividers, blanks: Number(opts.blanks) || 0, tocPages: tocPages.length }),
     [selected, opts, tocPages],
   )
-  const sheets = useMemo(() => imposeSheets(cards), [cards])
+  const sheets = useMemo(() => (layout === 'single' ? singleSheets(cards) : imposeSheets(cards)), [cards, layout])
 
   const fits = useFitCards(cards, probe)
   const failedKey = [...failed].sort().join(',')
@@ -165,8 +180,8 @@ export default function BinderScreen({ recipes, onRefresh }) {
 
   return (
     <div className="binder-screen">
-      <h1 className="binder-title title">Segregator</h1>
-      <p className="muted binder-lead">Wydrukuj przepisy jako kartki A5 do segregatora (2 kartki na arkuszu A4).</p>
+      <h1 className="binder-title title">Druk</h1>
+      <p className="muted binder-lead">Wydrukuj przepisy albo zapisz je jako PDF.</p>
 
       <section className="binder-card">
         <fieldset className="binder-mode">
@@ -203,6 +218,15 @@ export default function BinderScreen({ recipes, onRefresh }) {
             })}
           </div>
         )}
+
+        <fieldset className="binder-mode">
+          <legend>Układ strony</legend>
+          {LAYOUTS.map(([v, label]) => (
+            <label key={v} className="binder-choice">
+              <input type="radio" name="layout" checked={layout === v} onChange={() => setLayout(v)} /> {label}
+            </label>
+          ))}
+        </fieldset>
 
         <div className="binder-toggles">
           <label className="binder-choice"><input type="checkbox" checked={opts.cover} onChange={(e) => setOpt('cover', e.target.checked)} /> Okładka</label>
@@ -269,11 +293,11 @@ export default function BinderScreen({ recipes, onRefresh }) {
 
       <div className="binder-help">
         <strong>Jak drukować</strong>
-        <p>Drukuj dwustronnie, obracanie po krótszej krawędzi. Najpierw wydrukuj 1 arkusz na próbę. Bez druku dwustronnego: Drukuj przody → odwróć stos → Drukuj tyły.</p>
+        <p>Drukuj dwustronnie, obracanie po {layout === 'single' ? 'dłuższej' : 'krótszej'} krawędzi. Najpierw wydrukuj 1 arkusz na próbę. Bez druku dwustronnego: Drukuj przody → odwróć stos → Drukuj tyły.</p>
       </div>
 
       <div className="binder-preview" ref={areaWrap}>
-        <div className="print-area" ref={area} style={{ '--pz': zoom }}>
+        <div className={`print-area ${layout}`} ref={area} style={{ '--pz': zoom }}>
           {sheets.map((s, i) => (
             <div key={i} className="sheet-group">
               <div className="page-wrap front">

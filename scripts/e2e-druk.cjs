@@ -13,10 +13,10 @@ const failures = []
 const check = (cond, msg) => { if (!cond) failures.push(msg) }
 const shot = (name) => path.join(shots, name)
 
-async function openSegregator(page) {
+async function openDruk(page) {
   await page.locator('summary[aria-label="Menu"]').click()
-  await page.getByRole('link', { name: 'Segregator' }).click()
-  await page.getByRole('heading', { name: 'Segregator' }).waitFor()
+  await page.getByRole('link', { name: 'Druk', exact: true }).click()
+  await page.getByRole('heading', { name: 'Druk', exact: true }).waitFor()
 }
 
 ;(async () => {
@@ -79,7 +79,7 @@ async function openSegregator(page) {
     await page.locator('.wizard-foot').getByRole('button', { name: 'Zapisz' }).click()
     await page.waitForURL(/#\/przepis\//)
 
-    await openSegregator(page)
+    await openDruk(page)
     check((await page.locator('input[name=mode]:checked').evaluate((e) => e.parentElement.textContent)).includes('Wszystko'), 'segregator: domyślny tryb to nie „Wszystko”')
     const blanks = page.getByLabel(/Puste kartki/)
     check((await blanks.inputValue()) === '2', 'segregator: domyślnie 2 puste kartki')
@@ -179,6 +179,23 @@ async function openSegregator(page) {
     check(pages === 2 * expectedSheets, `PDF: ${pages} stron, oczekiwano ${2 * expectedSheets}`)
     fs.writeFileSync(shot('druk.pdf'), pdf)
 
+    // Układ pionowy: jedna kartka na stronie A4, po 2 strony (przód, tył) na kartkę; wybór zapamiętany.
+    await page.emulateMedia({ media: 'screen' })
+    await page.getByLabel(/1 kartka na stronie/).check()
+    const singleCards = await page.locator('.print-area .page-wrap.front .sheet-half').count()
+    await page.screenshot({ path: shot('07-uklad-pionowy.png') })
+    await page.emulateMedia({ media: 'print' })
+    const single = await page.pdf({ preferCSSPageSize: true, printBackground: true })
+    const singlePages = (single.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length
+    check(singlePages === 2 * singleCards, `PDF pionowy: ${singlePages} stron, oczekiwano ${2 * singleCards}`)
+    const boxes = [...single.toString('latin1').matchAll(/\/MediaBox\s*\[\s*0 0 ([\d.]+) ([\d.]+)/g)]
+    check(boxes.length > 0 && boxes.every((b) => Number(b[1]) < Number(b[2])), 'PDF pionowy: strona nie jest pionowa')
+    check((await page.evaluate(() => localStorage.getItem('kk.printLayout'))) === 'single', 'układ: wybór nie został zapamiętany')
+    fs.writeFileSync(shot('druk-pionowo.pdf'), single)
+    await page.emulateMedia({ media: 'screen' })
+    await page.getByLabel(/2 kartki A5 na stronie/).check()
+    await page.emulateMedia({ media: 'print' })
+
     // „Zrzuty” stron PDF: arkusz 297×210 mm w druku (96 dpi: 1123×794)
     await page.setViewportSize({ width: 1123, height: 794 })
     const sheetsEl = page.locator('.print-area .sheet-group').nth(photoGroupIdx).locator('.sheet-a4')
@@ -220,7 +237,7 @@ async function openSegregator(page) {
     await pp.evaluate(() => localStorage.clear())
     await pp.goto(url)
     await pp.getByRole('button', { name: /Dodaj przepis/ }).waitFor()
-    await openSegregator(pp)
+    await openDruk(pp)
     await pp.waitForFunction(() => {
       const b = [...document.querySelectorAll('.binder-actions button')].find((x) => /Drukuj przody/.test(x.textContent))
       return b && !b.disabled
