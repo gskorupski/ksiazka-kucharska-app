@@ -46,6 +46,6 @@ describe('watchAppUpdate', () => {
     stop()
     change(sw)
     expect(onReady).not.toHaveBeenCalled()
-    expect(() => watchAppUpdate(onReady, { sw: null })()).not.toThrow()
+    expect(() => watchAppUpdate(onReady, { sw: null, doc: {} })()).not.toThrow()
   })
 })
