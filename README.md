@@ -27,7 +27,13 @@ Strona www (dostosowana do telefonu) do zbierania rodzinnych przepisów: fotogra
 
 ## Drukowanie segregatora w domu
 
-Ekran **Segregator** (menu → Segregator) przygotowuje kartki A5 (148 × 210 mm), po dwie na arkuszu A4 poziomo.
+Ekran **Druk** (menu → Druk) ma dwa układy strony:
+
+- **2 kartki A5 na stronie (A4 poziomo)** – do przecięcia i wpięcia w segregator A5; opis poniżej.
+- **1 kartka na stronie (A4 pionowo)** – każda strona osobno, bez cięcia. W oknie druku wybierz **A4 pionowo**
+  i druk dwustronny z obracaniem **po dłuższej krawędzi** albo jednostronny (przód i tył kartki wyjdą na osobnych stronach).
+
+Kroki dla kartek A5:
 
 1. Wybierz, co drukować: **Wszystko**, **Tylko nowe** albo **Wybrane**; dodaj okładkę, spis treści, przekładki
    i puste kartki na nowe przepisy.
@@ -65,7 +71,7 @@ Na ekranie przepisu przycisk **Gotuj** otwiera tryb gotowania: jeden krok na ekr
 
 Menu → **Pobierz kopię przepisów** zapisuje dwa pliki: `kopia-przepisow-RRRR-MM-DD.csv` (do Excela i Arkuszy Google,
 separator `;`, polskie znaki) oraz `.json` (pełne dane). Zdjęcia zostają na Dysku Google. PDF całego segregatora
-przygotujesz w ekranie **Segregator**. Przeglądarka może zapytać o zgodę na pobranie 2 plików naraz – trzeba
+przygotujesz w ekranie **Druk**. Przeglądarka może zapytać o zgodę na pobranie 2 plików naraz – trzeba
 ją wyrazić, inaczej zapisze się tylko pierwszy plik.
 
 ## Konfiguracja Google Cloud (jednorazowo)
@@ -128,7 +134,7 @@ npm run dev                  # http://localhost:5173/ksiazka-kucharska-app/  (de
 npm test                                   # testy jednostkowe (Vitest)
 npm run build && npx vite preview --port 4173 &
 node scripts/e2e-demo.cjs /tmp/e2e         # test e2e w trybie demo (Playwright, iPhone 13); wypisuje OK
-node scripts/e2e-druk.cjs /tmp/e2e3        # test e2e druku (Segregator, PDF A4); wypisuje OK
+node scripts/e2e-druk.cjs /tmp/e2e3        # test e2e druku (ekran Druk, PDF A4); wypisuje OK
 node scripts/e2e-wygoda.cjs /tmp/e2e4      # test e2e etapu 4 (porcje, gotowanie, minutniki, kopia); wypisuje OK
 ```
 

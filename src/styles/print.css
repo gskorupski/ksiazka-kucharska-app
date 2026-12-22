@@ -144,6 +144,7 @@
    Wszystko dotyczy wyłącznie ekranu Segregatora (body:has(.binder-screen)) i nazwanej strony „binder”;
    inne ekrany drukują się normalnie (domyślna strona, z paskiem i marginesami przeglądarki). */
 @page binder { size: A4 landscape; margin: 0; }
+@page binder-single { size: A4 portrait; margin: 0; }
 @media print {
   body:has(.binder-screen), html:has(.binder-screen) { background: #fff !important; margin: 0; padding: 0; }
   .card-a5 { --card-bg: #fff; }
@@ -153,6 +154,7 @@
   .binder-screen { padding: 0; }
   .binder-screen > *:not(.binder-preview) { display: none !important; }
   .binder-preview .print-area { display: block; page: binder; }
+  .binder-preview .print-area.single { page: binder-single; }
   .sheet-group { display: block; }
   /* Każda strona zaczyna się od nowej kartki papieru; pierwsza strona obszaru – bez pustej kartki przed nią. */
   .page-wrap { break-before: page; page-break-before: always; }

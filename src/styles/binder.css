@@ -34,6 +34,9 @@
   background: #fff; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
   print-color-adjust: exact; -webkit-print-color-adjust: exact;
 }
+/* Pionowo: kartka A5 powiększona do A4 (√2), więc układ i dopasowanie tekstu są te same co w A5. */
+.sheet-a4.single { width: 210mm; height: 297mm; justify-content: center; }
+.sheet-a4.single .sheet-half { width: 148.4mm; zoom: 1.4142; }
 .sheet-half { width: 148.5mm; height: 210mm; flex: none; overflow: hidden; display: flex; justify-content: center; }
 .cut-line { position: absolute; top: 0; bottom: 0; left: 50%; border-left: 0.3mm dashed #8b8b93; pointer-events: none; z-index: 2; }
 

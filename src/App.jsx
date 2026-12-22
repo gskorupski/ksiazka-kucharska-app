@@ -211,7 +211,7 @@ export default function App() {
   const isEditing = route.page === 'nowy' || route.page === 'edytuj'
   if (route.page === 'nowy') {
     screen = <RecipeWizard key="new" authors={authors} saving={saving} onSave={save} onCancel={() => history.back()} />
-  } else if (route.page === 'segregator') {
+  } else if (route.page === 'druk' || route.page === 'segregator') {
     screen = <BinderScreen recipes={recipes} onRefresh={refresh} />
   } else if (route.page === 'edytuj' && current) {
     screen = <RecipeWizard key={current.id + current.updatedAt} recipe={current} authors={authors} saving={saving} onSave={save} onCancel={() => history.back()} />
@@ -236,7 +236,7 @@ export default function App() {
             <p className="muted small">Zalogowano: {session.user}{isDemo && ' · tryb demo'}</p>
             {session.sheetUrl && <a href={session.sheetUrl} target="_blank" rel="noreferrer"><FileSpreadsheet size={20} /> Arkusz z przepisami</a>}
             {session.folderUrl && <a href={session.folderUrl} target="_blank" rel="noreferrer"><Folder size={20} /> Folder na Dysku</a>}
-            <a href="#/segregator" onClick={(e) => (e.currentTarget.closest('details').open = false)}><Printer size={20} /> Segregator</a>
+            <a href="#/druk" onClick={(e) => (e.currentTarget.closest('details').open = false)}><Printer size={20} /> Druk</a>
             <button className="ghost" onClick={(e) => { e.currentTarget.closest('details').open = false; downloadBackup() }}><Download size={20} /> Pobierz kopię przepisów</button>
             <button className="ghost" onClick={refresh}><RefreshCw size={20} /> Odśwież</button>
             {!isDemo && <button className="ghost" onClick={logout}><LogOut size={20} /> Wyloguj</button>}
